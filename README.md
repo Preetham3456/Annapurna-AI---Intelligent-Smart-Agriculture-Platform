@@ -2,7 +2,7 @@
 
 Annapurna AI is a Flask decision-support website for South Indian farms. Its tools connect farm location, local weather context, soil-test inputs, regional crop-yield evidence, live mandi observations and a guarded six-month mandi-price estimate. Accounts are required for the protected tools, Farm Twin history and personal Rukmini assistance.
 
-Live app: https://annapurna-ai-app.vercel.app/
+Live app: annapurna-ai-app.vercel.app
 
 The project is an academic prototype. Crop results are regional evidence screens, not guaranteed farm recommendations. Price estimates can be withheld when a selected mandi has too little history or its backtest is weak; they are not official forward prices or sell/hold advice.
 
