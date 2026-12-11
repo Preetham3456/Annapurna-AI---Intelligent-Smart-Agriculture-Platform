@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="theme-color" content="#2C1A0E"/>
-<meta name="description" content="Annapurna AI provides crop recommendations, local weather guidance, live mandi prices, and farm scenario estimates."/>
+<meta name="theme-color" content="#1C382A"/>
+<meta name="description" content="Annapurna AI connects a South Indian farm's location, seasonal weather, soil report and market data for crop and mandi-price decision support."/>
 <title>Annapurna AI — Smart Agriculture Advisory</title>
 <link rel="icon" href="/static/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -813,6 +814,136 @@ button:disabled { cursor: wait; opacity: .72; }
   .hero h1 { font-size: 1.55rem; }
   .hero-logo { max-height: 88px; }
 }
+
+/* Agriculture palette: forest green, leaf green, and warm harvest accents. */
+:root {
+  --soil: #20372B;
+  --bark: #385747;
+  --clay: #718176;
+  --sand: #D0BD8D;
+  --straw: #E8EEE6;
+  --cream: #F6F8F3;
+  --leaf: #34774B;
+  --sprout: #78A77B;
+  --mint: #E3F0E3;
+  --sky: #577C66;
+  --sun: #C49B4A;
+  --amber: #A9672B;
+  --rust: #B55348;
+  --fog: rgba(32,55,43,.075);
+  --shadow-sm: 0 2px 8px rgba(32,55,43,.045);
+  --shadow-md: 0 8px 24px rgba(32,55,43,.075);
+  --shadow-lg: 0 18px 48px rgba(32,55,43,.13);
+}
+body { background: #F6F8F3; color: var(--soil); }
+.topbar { height:74px; background:#1C382A; color:#E6ECE8; border-bottom:1px solid rgba(120,167,123,.38); box-shadow:0 4px 16px rgba(20,37,31,.16); }
+.topbar-title { display:flex; align-items:center; gap:.72rem; padding:0; color:#F4F6F1; font-family:'Lora',Georgia,serif; font-size:1.18rem; font-weight:600; letter-spacing:-.025em; }
+.topbar-mark { display:grid; place-items:center; width:36px; height:36px; flex:none; border:1px solid rgba(188,220,185,.22); border-radius:11px; background:linear-gradient(145deg,#34774B,#285F3C); box-shadow:0 3px 10px rgba(0,0,0,.12); }
+.topbar-mark svg { width:19px; height:19px; stroke:#F3F7EE; stroke-width:1.9; }
+.user-greeting { color:#E6ECE8; padding:.45rem .7rem; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.055); font-family:var(--font-body); font-size:.88rem; font-weight:600; letter-spacing:.015em; line-height:1.2; }
+.user-greeting svg { stroke:#D0BD8D !important; }
+.topbar-signin { background:#F3F7F0; color:var(--soil); border:1px solid rgba(255,255,255,.55); }
+.topbar-signin:hover { background:#fff; }
+.topbar-logout { background: #F2F6F1; border-color: #D5DFD5; color: var(--bark); }
+.topbar-logout:hover { background:#E5EEE2; border-color:#B9CFB7; color:var(--soil); }
+.topbar-signin,.topbar-logout,.lang-btn { min-height:42px; border-radius:10px; font-family:var(--font-body); font-size:.86rem; font-weight:600; letter-spacing:.005em; line-height:1.2; }
+.topbar-logout { padding:.55rem 1rem; }
+.lang-btn { gap:.55rem; padding:.55rem .85rem; }
+.lang-btn .flag { font-size:.75rem; font-weight:700; letter-spacing:.04em; }
+.sidebar { background: #1C382A; border-right-color: rgba(255,255,255,.08); }
+.nav-item.active { background: #34774B; box-shadow: inset 3px 0 #D6B36A; }
+.main { max-width: 1680px; }
+.page-title { letter-spacing: -.035em; }
+.page-subtitle { line-height: 1.65; }
+.card, .metric-tile, .home-stat, .step { border-color: rgba(32,55,43,.1); box-shadow: 0 2px 9px rgba(32,55,43,.035); }
+.card { border-radius: 14px; }
+.card-accent { border-left-color: var(--leaf); }
+.hero { border-left: 0; background: #fff; }
+.hero-logo { width: min(34%, 330px); max-height: 130px; }
+.hero-eyebrow { display: inline-block; color: var(--leaf); font-size: .72rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; margin-bottom: .45rem; }
+.weather-strip { background: #367B57; border-radius: 14px; }
+.btn-primary { background: var(--leaf); }
+.btn-primary:hover:not(:disabled) { background: #285F3C; }
+.form-control { border-color: #C9D5D1; border-radius: 8px; }
+.form-control:focus { box-shadow: 0 0 0 3px rgba(20,115,109,.14); }
+.data-table th { background: #F1F4F0; }
+.badge-green { background: var(--mint); color: #155D53; }
+.alert-success { background:#E8F4EE; border-color:#B8D9CA; color:#1D5D49; }
+.alert-info { background:#EAF2F5; border-color:#C4D8E0; color:#28576A; }
+.alert-warning { background:#FBF5E6; border-color:#E8D6A8; color:#735A20; }
+.alert-danger { background:#FBEEEC; border-color:#E9C7C2; color:#8A3730; }
+.advisory-ok { background:#E8F4EE; color:#1D5D49; }
+.advisory-warn { background:#FBF5E6; color:#735A20; }
+.decision-green { background:#E8F4EE; border-color:#B8D9CA; color:#1D5D49; }
+.decision-amber { background:#FBF5E6; border-color:#E8D6A8; color:#735A20; }
+.decision-red { background:#FBEEEC; border-color:#E9C7C2; color:#8A3730; }
+.step-num { border-radius: 8px; background: var(--leaf); }
+.step:hover { border-color: var(--leaf); box-shadow: 0 8px 22px rgba(32,55,43,.08); }
+.lang-btn { background: #F2F6F1; border-color: #D5DFD5; color: var(--bark); }
+.lang-btn:hover { background: #E7EFE6; }
+@media (max-width: 768px) {
+  .topbar { height:60px; }
+  .hero-logo { width: min(100%, 330px); max-height: 110px; }
+}
+.site-footer {
+  background: #121A17;
+  color: #E6ECE8;
+  border-top: 1px solid rgba(120,167,123,.38);
+}
+.site-footer-inner { max-width: 1520px; margin: 0 auto; padding: 3.25rem clamp(1.25rem, 5vw, 4rem) 1.25rem; }
+.footer-grid { display: grid; grid-template-columns: minmax(240px, 1.4fr) minmax(150px, .8fr) minmax(180px, .9fr); gap: clamp(2rem, 7vw, 7rem); }
+.footer-brand img { display:block; width:min(100%, 270px); height:auto; object-fit:contain; background:transparent; border:0; border-radius:0; padding:0; }
+.footer-brand p { max-width:360px; margin:1rem 0 0; color:#B5C1BB; font-size:.9rem; line-height:1.7; }
+.footer-heading { margin:0 0 1rem; color:#A9C5A9; font-size:.75rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+.footer-heading::after { content:""; display:block; width:24px; height:2px; margin-top:.55rem; border-radius:4px; background:#78A77B; }
+.footer-links { display:grid; justify-items:start; gap:.7rem; }
+.footer-links button, .footer-links a { border:0; padding:0; background:none; color:#E6ECE8; font:inherit; font-size:.92rem; text-decoration:none; cursor:pointer; }
+.footer-links button:hover, .footer-links a:hover { color:#D8C78F; text-decoration:underline; text-underline-offset:3px; }
+.footer-bottom { display:flex; justify-content:space-between; gap:1rem; margin-top:2.75rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,.12); color:#9DAAA3; font-size:.8rem; }
+.model-evaluation-card { display:grid; gap:1.5rem; }
+.model-evaluation-intro { max-width:82ch; padding-bottom:1.2rem; border-bottom:1px solid #E2E8E4; }
+.model-evaluation-kicker { display:block; margin-bottom:.5rem; color:var(--leaf); font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+#modelEvaluationSummary { color:var(--bark); font-size:1rem; line-height:1.8; }
+.model-metric-sections { display:grid; gap:1.5rem; }
+.model-metric-group h3 { margin:0 0 .8rem; color:var(--soil); font-family:var(--font-head); font-size:1.05rem; }
+.model-metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:.8rem; }
+.model-metric-tile { min-width:0; padding:1rem; border:1px solid #DFE6E2; border-radius:10px; background:#FBFCFA; }
+.model-metric-tile .label { margin-bottom:.5rem; color:var(--clay); font-size:.73rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; line-height:1.45; }
+.model-metric-tile .value { color:var(--soil); font-family:var(--font-head); font-size:1.15rem; font-weight:700; line-height:1.4; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.model-limitations { padding:0; border:0; border-radius:0; background:transparent; color:var(--bark); }
+.model-evaluation-notes-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.model-evaluation-note { min-width:0; padding:1.1rem 1.2rem; border:1px solid #DFE6E2; border-radius:11px; background:#FBFCFA; }
+.model-evaluation-note h3 { margin:0 0 .75rem; color:var(--soil); font-family:var(--font-head); font-size:1rem; }
+.model-evaluation-note ul { margin:0; padding-left:1.2rem; color:var(--bark); font-size:.84rem; line-height:1.7; }
+.model-evaluation-note li+li { margin-top:.55rem; }
+.model-summary-points { display:grid; gap:.55rem; }
+.model-summary-points p { margin:0; color:var(--bark); font-size:.95rem; line-height:1.7; }
+.model-summary-points strong { color:var(--soil); }
+.info-page-card h2,.contact-card-heading h2 { margin:0 0 .65rem; font-family:var(--font-head); font-size:clamp(1.35rem,2vw,1.8rem); line-height:1.3; }
+.info-page-card>p,.contact-card-heading p { max-width:78ch; margin:0 0 1.2rem; color:var(--bark); font-size:.95rem; line-height:1.8; }
+.about-intro { display:grid; grid-template-columns:minmax(220px, .72fr) minmax(0, 1.6fr); align-items:center; gap:clamp(1.5rem,4vw,3.5rem); margin-bottom:1.5rem; }
+.about-logo { display:block; width:min(100%, 330px); height:auto; margin:0 auto; object-fit:contain; border-radius:10px; }
+.about-intro h2 { margin-bottom:.75rem; }
+.about-intro p { max-width:78ch; margin:0; color:var(--bark); font-size:.95rem; line-height:1.8; }
+.info-feature-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:1.5rem 0; }
+.info-feature-grid article { padding:1.1rem; border:1px solid #DFE6E2; border-radius:10px; background:#FBFCFA; }
+.info-feature-grid h3 { margin:0 0 .5rem; color:var(--soil); font-size:.95rem; }
+.info-feature-grid p { margin:0; color:var(--clay); font-size:.85rem; line-height:1.7; }
+.contact-card { max-width:980px; }
+.contact-card-heading { max-width:72ch; margin-bottom:1.4rem; }
+.contact-card-heading p { margin-bottom:0; }
+.contact-form { max-width:800px; }
+.contact-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.contact-format-hint { margin:.4rem 0 1.35rem; line-height:1.6; }
+.contact-form textarea { min-height:150px; resize:vertical; }
+.contact-honeypot { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.contact-result { margin-top:.85rem; font-size:.9rem; line-height:1.65; }
+@media(max-width:760px) { .about-intro { grid-template-columns:1fr; gap:1.25rem; } .about-logo { width:min(100%, 300px); } .info-feature-grid,.model-evaluation-notes-grid { grid-template-columns:1fr; } .contact-form-grid { grid-template-columns:1fr; gap:0; } }
+@media (max-width:700px) {
+  .footer-grid { grid-template-columns:1fr 1fr; gap:2rem 1.25rem; }
+  .footer-brand { grid-column:1/-1; }
+  .footer-bottom { flex-direction:column; margin-top:2rem; }
+}
 </style>
 </head>
 <body>
@@ -820,10 +951,10 @@ button:disabled { cursor: wait; opacity: .72; }
 <div class="app-shell">
   <!-- TOPBAR -->
   <header class="topbar">
-    <div class="topbar-title" id="topbarTitle">Annapurna AI</div>
+    <div class="topbar-title"><span class="topbar-mark"><i data-lucide="leaf"></i></span><span id="topbarTitle">Annapurna AI</span></div>
     <div class="topbar-right">
       <div id="user-greeting" class="user-greeting">
-        <i data-lucide="user" style="width:16px;height:16px;stroke:var(--straw);"></i>
+        <i data-lucide="user" style="width:16px;height:16px;stroke:var(--bark);"></i>
         <span id="user-name">Guest</span>
       </div>
       <a href="/login" id="login-link" class="topbar-signin">Sign In</a>
@@ -855,20 +986,21 @@ button:disabled { cursor: wait; opacity: .72; }
     </div>
     <div class="nav-group">
       <div class="nav-label">Assistant</div>
-      <div class="nav-item" role="button" tabindex="0" data-section="rukmini"><i data-lucide="message-square"></i> Rukmini Chat</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="rukmini"><i data-lucide="message-square"></i> Rukmini</div>
       <div class="nav-item" role="button" tabindex="0" data-section="twin"><i data-lucide="sprout"></i> My Farm Twin</div>
     </div>
     <div class="nav-group">
       <div class="nav-label">Tools</div>
       <div class="nav-item" role="button" tabindex="0" data-section="location"><i data-lucide="map-pin"></i> Choose Location</div>
       <div class="nav-item" role="button" tabindex="0" data-section="weather"><i data-lucide="cloud-sun"></i> Weather Advisory</div>
-      <div class="nav-item" role="button" tabindex="0" data-section="msp"><i data-lucide="trending-up"></i> MSP Trends</div>
-      <div class="nav-item" role="button" tabindex="0" data-section="profit"><i data-lucide="indian-rupee"></i> Profitability</div>
       <div class="nav-item" role="button" tabindex="0" data-section="soil"><i data-lucide="flask-conical"></i> Soil Parameters</div>
       <div class="nav-item" role="button" tabindex="0" data-section="pricepred"><i data-lucide="store"></i> Live Mandi Prices</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="msp"><i data-lucide="trending-up"></i> MSP Trends</div>
     </div>
     <div class="nav-group">
       <div class="nav-label">Info</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="about"><i data-lucide="info"></i> About Us</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="contact"><i data-lucide="mail"></i> Contact Us</div>
       <div class="nav-item" role="button" tabindex="0" data-section="models"><i data-lucide="bar-chart-2"></i> Model Evaluation</div>
       <div class="nav-item" role="button" tabindex="0" data-section="settings"><i data-lucide="settings"></i> Settings</div>
     </div>
@@ -883,11 +1015,10 @@ button:disabled { cursor: wait; opacity: .72; }
         <div class="hero-inner">
           <img src="/static/Logo.png" alt="Annapurna AI" class="hero-logo">
           <div class="hero-copy">
-            <h1>Smart Farming &amp; Agriculture Advisory</h1>
+            <span class="hero-eyebrow">South India farm advisory</span>
+            <h1>Welcome to Annapurna AI</h1>
             <p>
-              Welcome to Annapurna AI. Meet Rukmini, your farming companion for live weather normals,
-              crop profitability analysis, soil-based crop recommendations, and farm history tracking
-              in your regional language.
+              Intelligence in every harvest starts with a clearer view of your farm. Explore crop evidence, local weather, live mandi prices and your farm history—all in one place. Meet Rukmini AI, your farming assistant, ready to help you understand the details and plan your next step.
             </p>
           </div>
         </div>
@@ -896,8 +1027,8 @@ button:disabled { cursor: wait; opacity: .72; }
       <div class="home-stats">
         <div class="home-stat">
           <span class="hs-icon"><i data-lucide="wheat" style="width:1.6rem;height:1.6rem;stroke:var(--leaf);"></i></span>
-          <span class="hs-num">22 Crop Classes</span>
-          <span class="hs-txt">Balanced benchmark dataset</span>
+          <span class="hs-num">13 Crop Profiles</span>
+          <span class="hs-txt">South India evidence screen</span>
         </div>
         <div class="home-stat">
           <span class="hs-icon"><i data-lucide="calendar" style="width:1.6rem;height:1.6rem;stroke:var(--leaf);"></i></span>
@@ -912,31 +1043,35 @@ button:disabled { cursor: wait; opacity: .72; }
         <div class="home-stat">
           <span class="hs-icon"><i data-lucide="globe" style="width:1.6rem;height:1.6rem;stroke:var(--leaf);"></i></span>
           <span class="hs-num">6 Languages</span>
-          <span class="hs-txt">Six regional languages</span>
+          <span class="hs-txt">Five regional languages</span>
         </div>
       </div>
 
       <div class="section-title"><i data-lucide="compass"></i> Recommended Workflow</div>
+      <div id="guestFeaturePrompt" class="card card-accent">
+        <p style="margin:0 0 .8rem">Sign in to access crop recommendations, mandi forecasts, weather tools, Farm Twin, and Rukmini.</p>
+        <a class="btn btn-primary" href="/login">Sign in or create an account</a>
+      </div>
       <div class="steps">
         <div class="step" role="button" tabindex="0" onclick="navigate('location')">
           <div class="step-num">1</div>
           <h4>Set Farm Location</h4>
-          <p>Search your village, town, or city, or auto-detect via IP.</p>
+          <p>Search your village, town, or city, or use your device GPS.</p>
         </div>
         <div class="step" role="button" tabindex="0" onclick="navigate('weather')">
           <div class="step-num">2</div>
-          <h4>Fetch Weather Normals</h4>
-          <p>Get live weather alongside 10-year climate normals for your coordinates.</p>
+          <h4>Link Weather</h4>
+          <p>Fetch current local conditions and historical monthly climate normals for that location.</p>
         </div>
-        <div class="step" role="button" tabindex="0" onclick="navigate('profit')">
+        <div class="step" role="button" tabindex="0" onclick="navigate('soil')">
           <div class="step-num">3</div>
-          <h4>Check Profitability</h4>
-          <p>Compare illustrative cost and return scenarios across 34 crops.</p>
+          <h4>Enter Soil and Season</h4>
+          <p>Copy NPK units and pH from your lab report, then choose planting months and water access.</p>
         </div>
         <div class="step" role="button" tabindex="0" onclick="navigate('soil')">
           <div class="step-num">4</div>
-          <h4>Soil &amp; Crop Prediction</h4>
-          <p>Enter soil NPK and pH readings to get ML crop recommendations.</p>
+          <h4>Crop Recommendations</h4>
+          <p>Review eligible crops, local yield evidence, coverage and cautions. Results are regional decision support.</p>
         </div>
       </div>
     </div>
@@ -947,9 +1082,9 @@ button:disabled { cursor: wait; opacity: .72; }
       <div class="page-subtitle">Search your location to unlock weather data and climate-adjusted recommendations.</div>
 
       <div class="card card-accent">
-        <div class="section-title"><i data-lucide="radio"></i> <span data-key="location_header">Auto Detect Location</span></div>
+        <div class="section-title"><i data-lucide="radio"></i> <span>Set Farm Location</span></div>
         <button class="btn btn-secondary" id="btnDetect" type="button">
-          <i data-lucide="crosshair"></i> <span data-key="detect_btn">Detect My City</span>
+          <i data-lucide="crosshair"></i> <span>Use Device Location (GPS)</span>
         </button>
         <div id="detectResult" style="margin-top:.75rem"></div>
       </div>
@@ -990,21 +1125,21 @@ button:disabled { cursor: wait; opacity: .72; }
     <!-- ═══ MSP TRENDS ═══ -->
     <div class="section" id="sec-msp">
       <div class="page-title">Government Support-Price Trends</div>
-      <div class="page-subtitle">Official MSP by marketing-season start year (₹/quintal); sugarcane uses its separate FRP. These are announced support prices, not live mandi quotes. Each crop ends at its latest announced season.</div>
+      <div class="page-subtitle">Official support prices by marketing-season start year (₹/quintal). Sugarcane is listed by crop name and uses its separate administered FRP; these are not live mandi quotes. Each crop ends at its latest announced season.</div>
       <p class="form-hint">Official sources: <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2148518" target="_blank" rel="noopener">MSP 2021–26 tables</a>, <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2269182" target="_blank" rel="noopener">MSP 2026–27</a>, <a href="https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&amp;NoteId=160617" target="_blank" rel="noopener">Rabi MSP 2027–28</a>, and <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2258113" target="_blank" rel="noopener">sugarcane FRP</a>.</p>
 
       <div class="card">
         <div class="form-group">
           <label class="form-label">Filter by crop</label>
           <select class="form-control" id="mspFilter" style="max-width:240px">
-            <option value="all">Core MSP crops</option>
+            <option value="all">Key crops</option>
             <option value="rice">Rice</option>
             <option value="maize">Maize</option>
             <option value="wheat">Wheat</option>
             <option value="jowar">Jowar</option>
             <option value="bajra">Bajra</option>
             <option value="cotton">Cotton</option>
-            <option value="sugarcane">Sugarcane (₹/q FRP)</option>
+            <option value="sugarcane">Sugarcane</option>
             <option value="groundnut">Groundnut</option>
             <option value="soybean">Soybean</option>
             <option value="mustard">Mustard</option>
@@ -1019,62 +1154,26 @@ button:disabled { cursor: wait; opacity: .72; }
       </div>
     </div>
 
-    <!-- ═══ PROFIT ═══ -->
-    <div class="section" id="sec-profit">
-      <div class="page-title" data-key="profit_header">Profitability Checker</div>
-      <div class="page-subtitle">Enter your land size, budget, and chosen crop to evaluate cost, yield, and risk.</div>
-
-      <div id="profitNoWeather" class="alert alert-warning" style="display:none">
-        Fetch local weather first to supply the local climate context used by this illustrative scenario.
-      </div>
-
-      <div class="card card-accent">
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" data-key="land_input">Land size (acres)</label>
-            <input type="number" id="landInput" class="form-control" value="1" min="0.5" max="100" step="0.5" required/>
-          </div>
-          <div class="form-group">
-            <label class="form-label" data-key="budget_input">Your budget (₹)</label>
-            <input type="number" id="budgetInput" class="form-control" value="50000" min="1" step="1" required/>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" data-key="crop_select">Select crop for analysis</label>
-          <select id="cropSelect" class="form-control"></select>
-        </div>
-        <button class="btn btn-primary" id="btnProfit" type="button">
-          <i data-lucide="calculator"></i> <span data-key="check_btn">Check Profitability</span>
-        </button>
-      </div>
-
-      <div id="profitResult"></div>
-    </div>
-
     <!-- ═══ SOIL & CROP ═══ -->
     <div class="section" id="sec-soil">
-      <div class="page-title" data-key="soil_header">Soil Parameter &amp; Crop Prediction</div>
-      <div class="page-subtitle">Rank crop matches from measured soil values, planned-season rainfall and local weather normals for your planting months.</div>
-
-      <div id="soilAccuracy" class="acc-chips"></div>
+      <div class="page-title" data-key="soil_header">Soil &amp; Crop Suitability</div>
+      <div class="page-subtitle">Choose your farm location, fetch local weather, then combine the planned season, water access and soil test to screen crops against South Indian agronomy and yield evidence.</div>
 
       <div class="card card-accent">
         <div class="form-row-4">
-          <div class="form-group"><label class="form-label">Nitrogen (N), kg/ha</label><input type="number" id="soilN" class="form-control" placeholder="Soil test N" min="0" max="140" step="1"/></div>
-          <div class="form-group"><label class="form-label">Phosphorus (P), kg/ha</label><input type="number" id="soilP" class="form-control" placeholder="Soil test P" min="5" max="145" step="1"/></div>
-          <div class="form-group"><label class="form-label">Potassium (K), kg/ha</label><input type="number" id="soilK" class="form-control" placeholder="Soil test K" min="5" max="205" step="1"/></div>
-          <div class="form-group"><label class="form-label">Soil pH</label><input type="number" id="soilPh" class="form-control" placeholder="Soil test pH" min="3.5" max="9.94" step="0.1"/></div>
+          <div class="form-group"><label class="form-label" for="soilN">Nitrogen (N)</label><input type="number" id="soilN" class="form-control" placeholder="Value from report" min="0" step="any"/><select id="soilNUnit" class="form-control" aria-label="Nitrogen unit"><option>kg/ha</option><option>mg/kg</option><option>ppm</option></select><select id="soilNStatus" class="form-control" aria-label="Nitrogen rating on report"><option value="not_reported">Rating not shown</option><option value="low">Low (shown on report)</option><option value="medium">Medium (shown on report)</option><option value="high">High (shown on report)</option></select></div>
+          <div class="form-group"><label class="form-label" for="soilP">Phosphorus (P)</label><input type="number" id="soilP" class="form-control" placeholder="Value from report" min="0" step="any"/><select id="soilPUnit" class="form-control" aria-label="Phosphorus unit"><option>kg/ha</option><option>mg/kg</option><option>ppm</option></select><select id="soilPStatus" class="form-control" aria-label="Phosphorus rating on report"><option value="not_reported">Rating not shown</option><option value="low">Low (shown on report)</option><option value="medium">Medium (shown on report)</option><option value="high">High (shown on report)</option></select></div>
+          <div class="form-group"><label class="form-label" for="soilK">Potassium (K)</label><input type="number" id="soilK" class="form-control" placeholder="Value from report" min="0" step="any"/><select id="soilKUnit" class="form-control" aria-label="Potassium unit"><option>kg/ha</option><option>mg/kg</option><option>ppm</option></select><select id="soilKStatus" class="form-control" aria-label="Potassium rating on report"><option value="not_reported">Rating not shown</option><option value="low">Low (shown on report)</option><option value="medium">Medium (shown on report)</option><option value="high">High (shown on report)</option></select></div>
+          <div class="form-group"><label class="form-label" for="soilPh">Soil pH</label><input type="number" id="soilPh" class="form-control" placeholder="Soil test pH" min="0" max="14" step="0.1"/></div>
         </div>
+        <p class="form-hint">Copy each value and unit exactly from your lab report. Soil labs use different methods, so there is no universal number you should label Low or High. Leave each rating as “not shown” unless your report prints it.</p>
         <div class="form-row">
-          <div class="form-group"><label class="form-label">Planned crop-season rainfall (mm)</label><input type="number" id="soilRainfall" class="form-control" placeholder="Expected season rainfall" min="20.2" max="298.6" step="1"/><small class="form-hint">Use expected rainfall for the crop season, not annual rainfall. Training range: 20.2–298.6 mm.</small></div>
-          <div class="form-group"><label class="form-label">Land size (acres)</label><input type="number" id="soilLand" class="form-control" value="1" min="0.5" max="100" step="0.5" required/></div>
-          <div class="form-group"><label class="form-label">Budget (₹)</label><input type="number" id="soilBudget" class="form-control" value="50000" min="1" step="1" required/></div>
+          <div class="form-group"><label class="form-label" for="soilSeasonStart">Planting month</label><select id="soilSeasonStart" class="form-control"><option value="">Choose month</option></select></div>
+          <div class="form-group"><label class="form-label" for="soilSeasonEnd">Expected harvest month</label><select id="soilSeasonEnd" class="form-control"><option value="">Choose month</option></select></div>
+          <div class="form-group"><label class="form-label" for="soilWaterSource">Water access</label><select id="soilWaterSource" class="form-control"><option value="">Choose water source</option><option value="rain-fed">Rain-fed</option><option value="canal">Canal</option><option value="borewell">Borewell</option><option value="tank">Tank or pond</option><option value="other">Other / mixed</option></select></div>
         </div>
-        <div class="form-row">
-          <div class="form-group"><label class="form-label" for="soilSeasonStart">Planting season start month</label><select id="soilSeasonStart" class="form-control"><option value="">Choose month</option></select></div>
-          <div class="form-group"><label class="form-label" for="soilSeasonEnd">Planting season end month</label><select id="soilSeasonEnd" class="form-control"><option value="">Choose month</option></select></div>
-        </div>
-        <div id="soilClimateNote" class="form-hint" style="margin-bottom:1rem;">Fetch local weather and select the planting months to calculate 10-year seasonal temperature and humidity averages.</div>
+        <div class="form-hint">The crop screen requires a selected farm location and fetched weather. NPK is saved with its units; the public yield records do not include plot-level soil tests, so NPK is not falsely used as a learned yield effect.</div>
+        <div id="soilClimateNote" class="form-hint" style="margin-bottom:1rem;">Select your farm location, fetch Weather Advisory, and choose planting and harvest months.</div>
         <button class="btn btn-primary" id="btnSoilFull" type="button"><i data-lucide="flask-conical"></i> Recommend crops</button>
       </div>
       <div id="predictResult" aria-live="polite"></div>
@@ -1083,15 +1182,14 @@ button:disabled { cursor: wait; opacity: .72; }
     <!-- ═══ MODELS ═══ -->
     <div class="section" id="sec-models">
       <div class="page-title" data-key="model_header">Model Evaluation</div>
-      <div class="page-subtitle">Random Forest classification benchmark using 2,200 labeled examples from the bundled dataset.</div>
-      <div id="modelAccCards" class="acc-chips"></div>
-      <div class="card">
-        <p style="font-size:.9rem;color:var(--clay);line-height:1.7">
-          Crop labels are categories, so this is classification, not regression. The page reports one stratified 80/20 holdout and its confusion matrix; repeated 5-fold splits of the same file average 99.53% (±0.28 points). These are benchmark results only: this Kaggle dataset has no farm locations or observed field outcomes, so neither score confirms real-world crop accuracy. Model scores are Random Forest vote shares, not calibrated probabilities. Recommendations are withheld when inputs are unlike examples in the benchmark.
-        </p>
-        <div class="section-title">Holdout confusion matrix</div>
-        <div id="confusionMatrixChart" style="height:620px" aria-label="Actual versus predicted crop classes confusion matrix"></div>
-        <p class="form-hint">Rows are actual crop labels; columns are predicted labels. Use hover to inspect the number of test examples in each cell.</p>
+      <div class="page-subtitle">Chronological backtests for district and state historical crop-yield references. Crop screening is a hybrid rules + regression-reference workflow.</div>
+      <div class="card model-evaluation-card">
+        <div class="model-evaluation-intro">
+          <span class="model-evaluation-kicker">What these numbers measure</span>
+          <div id="modelEvaluationSummary" class="model-summary-points">Loading the model method and chronological evaluation…</div>
+        </div>
+        <div id="modelMetricCards" class="model-metric-sections"></div>
+        <div id="modelLimitations" class="model-limitations" role="note"></div>
       </div>
     </div>
 
@@ -1099,6 +1197,7 @@ button:disabled { cursor: wait; opacity: .72; }
     <div class="section" id="sec-pricepred">
       <div class="page-title">Live Mandi Prices</div>
       <div class="page-subtitle">Daily AGMARKNET market observations via a free mirror of data.gov.in. Arrival dates are shown and may lag.</div>
+      <div class="alert alert-info" role="note">Live prices and six-month estimates use different data. Live quotes can appear even when a mandi lacks enough monthly history for a forecast. Estimates are shown only when there are at least 42 observed months and the historical backtest passes; otherwise the app will explain why it with held them.</div>
       <div class="card card-accent">
         <div class="form-row">
           <div class="form-group"><label class="form-label" for="ppCrop">Commodity</label><select class="form-control" id="ppCrop"><option value="Rice">Rice</option><option value="Wheat">Wheat</option><option value="Maize">Maize</option><option value="Tomato">Tomato</option><option value="Onion">Onion</option><option value="Potato">Potato</option><option value="Banana">Banana</option><option value="Cotton">Cotton</option><option value="Coffee">Coffee</option><option value="Soybean">Soybean</option><option value="Groundnut">Groundnut</option><option value="Jowar">Jowar</option><option value="Bajra">Bajra</option><option value="Ragi">Ragi</option><option value="Turmeric">Turmeric</option><option value="Dry Chillies">Dry Chillies</option><option value="Garlic">Garlic</option><option value="Ginger">Ginger</option><option value="Cabbage">Cabbage</option><option value="Cauliflower">Cauliflower</option><option value="Brinjal">Brinjal</option><option value="Lady Finger">Lady Finger / Okra</option></select></div>
@@ -1137,9 +1236,8 @@ button:disabled { cursor: wait; opacity: .72; }
         </div>
         <div class="rk-msgs" id="rk-msgs">
           <div class="rk-msg bot"><strong>Namaste, I am Rukmini.</strong><br><br>
-I can help you check crop profitability, interpret soil test values, look up mandi prices, or review your Digital Farm Twin history in English, Hindi, Kannada, Tamil, Telugu, or Malayalam.</div>
+I can help you understand crop suitability, local weather, mandi prices, and your Digital Farm Twin history in English, Hindi, Kannada, Tamil, Telugu, or Malayalam.</div>
           <div id="rk-chips" style="display:flex;flex-wrap:wrap;gap:.45rem;padding:.2rem 0;">
-            <button class="cb-chip" onclick="rkChip(this)" type="button">Will my crop make profit?</button>
             <button class="cb-chip" onclick="rkChip(this)" type="button">How does rainfall affect crops?</button>
             <button class="cb-chip" onclick="rkChip(this)" type="button">Best crop for my soil</button>
             <button class="cb-chip" onclick="rkChip(this)" type="button">What should I plant this season?</button>
@@ -1157,7 +1255,7 @@ I can help you check crop profitability, interpret soil test values, look up man
     <!-- ═══ MY FARM TWIN ═══ -->
     <div class="section" id="sec-twin">
       <div class="page-title">My Farm Digital Twin</div>
-      <div class="page-subtitle">Your cumulative farming profile built from weather checks, soil scans, and profitability sessions.</div>
+      <div class="page-subtitle">Your farm history combines saved location, weather, soil and crop screens, and farmer-reported harvest outcomes.</div>
 
       <div id="twinNotLoggedIn" class="alert alert-info" style="display:none">
         Please <a href="/login" style="color:var(--leaf);font-weight:600">log in</a> to view your Digital Farm Twin.
@@ -1167,19 +1265,54 @@ I can help you check crop profitability, interpret soil test values, look up man
         <div class="metrics-grid" id="twinMetrics"></div>
 
         <div class="card card-accent">
+          <div class="section-title">Record a harvested season</div>
+          <p class="form-hint">Save actual crop, yield, and sale data so Rukmini can distinguish past outcomes from model estimates.</p>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="harvestCrop">Crop harvested</label><input class="form-control" id="harvestCrop" list="harvestCropOptions" maxlength="80" placeholder="Type or choose a crop" required/><datalist id="harvestCropOptions"></datalist></div>
+            <div class="form-group"><label class="form-label" for="harvestYear">Crop year</label><input class="form-control" id="harvestYear" type="number" min="2000" max="2100" required/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="harvestPlantingMonth">Planting month</label><select class="form-control" id="harvestPlantingMonth"><option value="">Choose month</option></select></div>
+            <div class="form-group"><label class="form-label" for="harvestMonth">Harvest month</label><select class="form-control" id="harvestMonth"><option value="">Choose month</option></select></div>
+            <div class="form-group"><label class="form-label" for="harvestWaterSource">Water access used</label><select class="form-control" id="harvestWaterSource"><option value="">Choose source</option><option value="rain-fed">Rain-fed</option><option value="canal">Canal</option><option value="borewell">Borewell</option><option value="tank">Tank or pond</option><option value="other">Other / mixed</option></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="harvestArea">Area harvested (acres)</label><input class="form-control" id="harvestArea" type="number" min="0.01" max="10000" step="0.01" required/></div>
+            <div class="form-group"><label class="form-label" for="harvestQuantity">Total harvest (quintals)</label><input class="form-control" id="harvestQuantity" type="number" min="0" max="10000000" step="0.01" required/></div>
+            <div class="form-group"><label class="form-label" for="harvestSalePrice">Actual sale price (₹/quintal)</label><input class="form-control" id="harvestSalePrice" type="number" min="0" max="10000000" step="0.01" required/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="harvestTotalCost">Season cost (₹, optional)</label><input class="form-control" id="harvestTotalCost" type="number" min="0" max="1000000000" step="1"/></div>
+            <div class="form-group"><label class="form-label" for="harvestSoilScan">Link a soil recommendation (optional)</label><select class="form-control" id="harvestSoilScan"><option value="">No linked recommendation</option></select></div>
+          </div>
+          <button class="btn btn-primary" id="btnSaveHarvest" type="button">Save harvest outcome</button>
+          <div id="harvestSaveResult" role="status" style="margin-top:.75rem"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Harvest outcomes</div>
+          <div id="twinHarvestHistory"><div class="form-hint">No harvest outcomes recorded yet.</div></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Six-month mandi projections</div>
+          <div id="twinPriceHistory"><div class="form-hint">No six-month mandi projections saved yet.</div></div>
+        </div>
+
+        <div class="card card-accent">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div>
-              <div class="section-title" style="margin-bottom:.2rem"><i data-lucide="sprout"></i> Personalized Twin Recommendation</div>
-              <div class="form-hint">Computed from your stored soil averages, annual rainfall, land size, and budget history.</div>
+              <div class="section-title" style="margin-bottom:.2rem"><i data-lucide="sprout"></i> Your latest crop screen</div>
+              <div class="form-hint">Reuses your latest saved soil test, farm location, season weather and water source. Repeated harvest outcomes linked to similar conditions can adjust the regional yield reference.</div>
             </div>
-            <button class="btn btn-primary btn-sm" type="button" onclick="loadTwinRecommendation()">Compute Best Crop</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="loadTwinRecommendation()">Refresh crop screen</button>
           </div>
           <div id="twinRecommendResult" style="margin-top:.85rem;"></div>
         </div>
 
         <div class="card">
-          <div class="section-title"><i data-lucide="table"></i> Crop Session History</div>
-          <div id="twinProfitHistory"><div style="color:var(--clay);font-size:.88rem">No profit sessions recorded yet.</div></div>
+          <div class="section-title"><i data-lucide="table"></i> Crop recommendation history</div>
+          <div class="form-hint">Your crop screens are listed under Soil Scans below; harvest outcomes provide the real farm feedback used for personalization.</div>
         </div>
 
         <div class="form-row">
@@ -1273,6 +1406,47 @@ I can help you check crop profitability, interpret soil test values, look up man
       </div>
     </div>
 
+    <div class="section" id="sec-about">
+      <div class="page-title">About Annapurna AI</div>
+      <div class="page-subtitle">A student-built intelligent farming decision-support project exploring how public agricultural records, local weather, and farmer-reported data can work together.</div>
+      <div class="card info-page-card">
+        <div class="about-intro">
+          <img src="/static/Logo.png" alt="Annapurna AI — Intelligence in Every Harvest" class="about-logo">
+          <div>
+            <span class="model-evaluation-kicker">Our purpose</span>
+            <h2>Evidence for a better-informed farm decision</h2>
+            <p>Annapurna AI connects a selected farm location with local weather, planned crop season, water access, and soil-test information. It screens crops using South Indian historical yield evidence and agronomy rules, while recording that public yield records do not include plot-level NPK values.</p>
+          </div>
+        </div>
+        <div class="info-feature-grid">
+          <article><h3>Crop suitability</h3><p>Season, local climate, water source, soil pH, and district or state yield records inform the crop screen.</p></article>
+          <article><h3>Mandi prices</h3><p>Recent market observations are separate from guarded six-month estimates based on selected-market history.</p></article>
+          <article><h3>Farm Twin</h3><p>With an account, saved farm context and farmer-reported harvest outcomes can support a more personal view over time.</p></article>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="sec-contact">
+      <div class="page-title">Annapurna AI Support</div>
+      <div class="page-subtitle">Send a project question or report an issue. Messages are routed to the project contact email.</div>
+      <div class="card contact-card">
+        <div class="contact-card-heading"><h2>Send a message</h2><p>Include the page and steps involved if you’re reporting a problem. Please don’t include passwords, API keys, or sensitive farm documents.</p></div>
+        <form id="contactForm" class="contact-form" novalidate>
+          <div class="contact-form-grid">
+            <div class="form-group"><label class="form-label" for="contactName">Your name</label><input class="form-control" id="contactName" name="name" autocomplete="name" maxlength="100" required></div>
+            <div class="form-group"><label class="form-label" for="contactEmail">Email address</label><input class="form-control" id="contactEmail" name="email" type="email" autocomplete="email" maxlength="254" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}" title="Enter a valid address such as name@gmail.com or name@yahoo.com." placeholder="name@gmail.com" required></div>
+            <div class="form-group"><label class="form-label" for="contactMobile">Mobile number</label><input class="form-control" id="contactMobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Enter exactly 10 digits, without a country code." placeholder="9876543210" required></div>
+          </div>
+          <p class="form-hint contact-format-hint">Enter a valid email address and a 10-digit mobile number.</p>
+          <div class="form-group"><label class="form-label" for="contactTopic">What can we help with?</label><select class="form-control" id="contactTopic" name="topic" required><option value="">Choose a topic</option><option>Crop suitability</option><option>Weather advisory</option><option>Mandi prices</option><option>Farm Twin or account</option><option>Website issue</option><option>Project or academic question</option><option>Other</option></select></div>
+          <div class="form-group"><label class="form-label" for="contactMessage">Issue or message</label><textarea class="form-control" id="contactMessage" name="message" rows="6" maxlength="5000" placeholder="Describe what you need help with…" required></textarea><div class="form-hint">20–5,000 characters</div></div>
+          <div class="contact-honeypot" aria-hidden="true"><label for="contactWebsite">Leave this field blank</label><input id="contactWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+          <button class="btn btn-primary" id="contactSubmit" type="submit"><i data-lucide="send"></i> Send message</button>
+          <div id="contactResult" role="status" aria-live="polite" class="contact-result"></div>
+        </form>
+      </div>
+    </div>
+
   </main>
 </div>
 
@@ -1294,11 +1468,10 @@ I can help you check crop profitability, interpret soil test values, look up man
     <button id="cb-close" onclick="cbToggle()" type="button">✕</button>
   </div>
   <div id="cb-msgs">
-    <div class="cb-msg bot"><strong>Namaste, I am Rukmini.</strong><br><br>Ask me about crop selection, local weather, profitability, or mandi prices.</div>
+    <div class="cb-msg bot"><strong>Namaste, I am Rukmini.</strong><br><br>Ask me about crop suitability, local weather, or mandi prices.</div>
     <div id="cb-chips" style="display:flex;flex-wrap:wrap;gap:.4rem;padding:.2rem 0;">
       <button class="cb-chip" onclick="cbChip(this)" type="button">Where do I begin?</button>
       <button class="cb-chip" onclick="cbChip(this)" type="button">Check my local weather</button>
-      <button class="cb-chip" onclick="cbChip(this)" type="button">Will my crop make profit?</button>
       <button class="cb-chip" onclick="cbChip(this)" type="button">Best crop for my soil</button>
       <button class="cb-chip" onclick="cbChip(this)" type="button">Latest rice mandi prices</button>
     </div>
@@ -1309,6 +1482,36 @@ I can help you check crop profitability, interpret soil test values, look up man
     <button id="cb-send" onclick="cbSend()" title="Send" type="button">➤</button>
   </div>
 </div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/static/Logo.png" alt="Annapurna AI">
+        <p>Farm decision support that brings together seasonal crop evidence, local weather context, live mandi observations, and your saved farm history.</p>
+      </div>
+      <div>
+        <h2 class="footer-heading">Explore</h2>
+        <div class="footer-links">
+          <button type="button" onclick="navigate('soil')">Crop suitability</button>
+          <button type="button" onclick="navigate('weather')">Weather advisory</button>
+          <button type="button" onclick="navigate('pricepred')">Live mandi prices</button>
+        </div>
+      </div>
+      <div>
+        <h2 class="footer-heading">Workspace</h2>
+        <div class="footer-links">
+          <button type="button" onclick="navigate('twin')">My Farm Twin</button>
+          <button type="button" onclick="navigate('models')">Model evaluation</button>
+          <button type="button" onclick="navigate('rukmini')">Rukmini assistant</button>
+          <button type="button" onclick="navigate('about')">About us</button>
+          <button type="button" onclick="navigate('contact')">Contact us</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Annapurna AI. All rights reserved.</span><span>Decision support based on available public records; verify local conditions before acting.</span></div>
+  </div>
+</footer>
 
 <script>
 const state = {
@@ -1371,7 +1574,7 @@ function escapeHtml(value) {
 }
 
 const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-for (const id of ['soilSeasonStart', 'soilSeasonEnd']) {
+for (const id of ['soilSeasonStart', 'soilSeasonEnd', 'harvestPlantingMonth', 'harvestMonth']) {
   const select = document.getElementById(id);
   if (select) select.innerHTML = '<option value="">Choose month</option>' + MONTH_NAMES.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
 }
@@ -1395,7 +1598,11 @@ function seasonalClimate(normals, startMonth, endMonth) {
   };
   const temperature = mean('avg_temp', 'temp_days');
   const humidity = mean('avg_humidity', 'humidity_days');
-  return temperature === null || humidity === null ? null : { temperature, humidity, months: monthIds.map(m => MONTH_NAMES[m - 1]) };
+  const rainfallMonths = selected.map(v => v?.avg_monthly_rainfall);
+  const rainfall = rainfallMonths.every(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+    ? rainfallMonths.reduce((sum, value) => sum + value, 0) : null;
+  return temperature === null || humidity === null || rainfall === null
+    ? null : { temperature, humidity, rainfall, months: monthIds.map(m => MONTH_NAMES[m - 1]) };
 }
 
 const ALL_CROPS_LIST = [
@@ -1423,21 +1630,45 @@ function applyTranslations() {
   }
 }
 
+const harvestCrop = document.getElementById('harvestCrop');
+if (harvestCrop) {
+  document.getElementById('harvestCropOptions').innerHTML = ALL_CROPS_LIST.map(([v, label]) => `<option value="${escapeHtml(label)}">${escapeHtml(v)}</option>`).join('') +
+    ['Ragi','Arecanut','Black pepper','Cardamom','Tapioca','Curry leaf','Betel leaf','Other'].map(crop => `<option value="${crop}">`).join('');
+}
+const harvestYear = document.getElementById('harvestYear');
+if (harvestYear) harvestYear.value = new Date().getFullYear() - 1;
+
 const SECTION_TITLES = {
   home: 'Annapurna AI',
   rukmini: 'Rukmini Assistant',
   twin: 'My Farm Twin',
   location: 'Choose Location',
   weather: 'Weather Advisory',
-  profit: 'Profitability Checker',
   soil: 'Soil & Crop Prediction',
   msp: 'MSP Trends',
   pricepred: 'Live Mandi Prices',
   models: 'Model Evaluation',
   settings: 'Settings',
+  about: 'About Us',
+  contact: 'Annapurna AI Support',
 };
 
 function navigate(id) {
+  if (!['home', 'about', 'contact'].includes(id)) {
+    Promise.resolve(window.__authReady).then(user => {
+      if (!user) {
+        const next = `/#sec-${encodeURIComponent(id)}`;
+        window.location.href = `/login?next=${encodeURIComponent(next)}`;
+        return;
+      }
+      showSection(id);
+    });
+    return;
+  }
+  showSection(id);
+}
+
+function showSection(id) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   const sec = document.getElementById(`sec-${id}`);
@@ -1449,9 +1680,8 @@ function navigate(id) {
 
   if (id === 'msp') renderMspChart();
   if (id === 'weather') syncWeatherSection();
-  if (id === 'profit') syncProfitSection();
   if (id === 'soil') syncSoilSection();
-  if (id === 'models') { renderModelAccuracy(); renderConfusionMatrix(); }
+  if (id === 'models') renderModelAccuracy();
   if (id === 'twin') loadTwinDashboard();
   if (id === 'settings') loadSettings();
 }
@@ -1478,20 +1708,29 @@ document.getElementById('btnDetect').addEventListener('click', async () => {
   const btn = document.getElementById('btnDetect');
   btn.disabled = true;
   btn.innerHTML = `<span class="spinner spinner-dark"></span> Detecting...`;
-  const res = await get('/api/detect-location').catch(() => null);
-  btn.disabled = false;
-  btn.innerHTML = `<i data-lucide="crosshair"></i> <span data-key="detect_btn">${tr('detect_btn')}</span>`;
-  if (window.lucide) lucide.createIcons();
   const div = document.getElementById('detectResult');
-  if (res && res.city) {
-    div.innerHTML = `<div class="alert alert-success">${tr('detected_city')}: <strong>${escapeHtml(res.city)}</strong> — select from the suggestions below.</div>`;
-    await translateElement(div);
-    document.getElementById('searchInput').value = res.city;
-    triggerSearch(res.city);
-  } else {
-    div.innerHTML = `<div class="alert alert-danger">${tr('detect_failed')}</div>`;
-    await translateElement(div);
+  if (!navigator.geolocation) {
+    div.innerHTML = '<div class="alert alert-danger">This browser does not provide device location. Search for your village or town instead.</div>';
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="crosshair"></i> <span>Use Device Location (GPS)</span>';
+    if (window.lucide) lucide.createIcons();
+    return;
   }
+  navigator.geolocation.getCurrentPosition(async position => {
+    const { latitude: lat, longitude: lon, accuracy } = position.coords;
+    const accuracyText = Number.isFinite(accuracy) ? ` (device accuracy about ${Math.round(accuracy)} m)` : '';
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="crosshair"></i> <span>Use Device Location (GPS)</span>';
+    if (window.lucide) lucide.createIcons();
+    await selectLocation({ label: `Device GPS: ${lat.toFixed(5)}, ${lon.toFixed(5)}`, city: 'Device GPS location', lat, lon });
+    div.innerHTML = `<div class="alert alert-success">Using device GPS coordinates${accuracyText}. For a named village or farm, search and select it below.</div>`;
+  }, error => {
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="crosshair"></i> <span>Use Device Location (GPS)</span>';
+    if (window.lucide) lucide.createIcons();
+    const reason = error.code === 1 ? 'Location permission was denied.' : error.code === 2 ? 'The device could not determine its location.' : 'Device location timed out.';
+    div.innerHTML = `<div class="alert alert-warning">${reason} Search for your village or town instead.</div>`;
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 });
 
 let searchTimer = null;
@@ -1547,6 +1786,9 @@ function highlightMatch(label, q) {
 async function selectLocation(loc) {
   state.location = loc;
   state.weather = null;
+  clearWeatherContext();
+  document.getElementById('weatherResult').innerHTML = '';
+  document.getElementById('predictResult').innerHTML = '';
   searchInput.value = loc.label;
   acList.style.display = 'none';
   document.getElementById('locationSearchStatus').textContent = `Location selected: ${loc.label}`;
@@ -1554,7 +1796,72 @@ async function selectLocation(loc) {
   locChip.innerHTML = `<div class="location-chip">Selected: ${escapeHtml(loc.label)}</div>`;
   await translateElement(locChip);
   syncWeatherSection();
-  syncProfitSection();
+  syncSoilSection();
+}
+
+function weatherContextKey() {
+  const user = window.__currentUser;
+  const userId = user?.id ?? user?.user_id;
+  return userId == null ? null : `annapurna.weather-context.${userId}`;
+}
+
+function saveWeatherContext() {
+  const key = weatherContextKey();
+  if (!key || !state.location || !state.weather?.weather_token) return;
+  try {
+    sessionStorage.setItem(key, JSON.stringify({
+      savedAt: Date.now(),
+      location: state.location,
+      weather: state.weather,
+    }));
+  } catch (_) { /* Browser storage can be disabled; current-page flow still works. */ }
+}
+
+function clearWeatherContext() {
+  const key = weatherContextKey();
+  if (!key) return;
+  try { sessionStorage.removeItem(key); } catch (_) {}
+}
+
+function restoreWeatherContext() {
+  const key = weatherContextKey();
+  if (!key) return false;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
+    const location = cached?.location;
+    const weather = cached?.weather;
+    const age = Date.now() - Number(cached?.savedAt);
+    if (age < 0 || age > 23 * 60 * 60 * 1000 || !Number.isFinite(Number(location?.lat)) ||
+        !Number.isFinite(Number(location?.lon)) || !weather?.weather_token || !weather?.normals?.monthly) {
+      sessionStorage.removeItem(key);
+      return false;
+    }
+    state.location = location;
+    state.weather = weather;
+    document.getElementById('searchInput').value = location.label || '';
+    document.getElementById('locationSearchStatus').textContent = `Weather is linked to ${location.label || 'your selected farm'}.`;
+    document.getElementById('locationConfirmed').innerHTML = `<div class="location-chip">Farm location: ${escapeHtml(location.label || 'Selected farm')}</div>`;
+    syncWeatherSection();
+    syncSoilSection();
+    return true;
+  } catch (_) {
+    try { sessionStorage.removeItem(key); } catch (_) {}
+    return false;
+  }
+}
+
+async function restoreSavedFarmLocation() {
+  const twin = await get('/api/twin').catch(() => null);
+  const profile = twin?.profile;
+  if (profile?.lat == null || profile?.lon == null) return;
+  const lat = Number(profile?.lat), lon = Number(profile?.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
+  const label = profile.location_label || `Saved farm location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+  state.location = { label, city: label.split(',')[0], lat, lon, country: 'India' };
+  document.getElementById('searchInput').value = label;
+  document.getElementById('locationSearchStatus').textContent = `Saved farm location restored: ${label}`;
+  document.getElementById('locationConfirmed').innerHTML = `<div class="location-chip">Selected: ${escapeHtml(label)}</div>`;
+  syncWeatherSection();
   syncSoilSection();
 }
 
@@ -1590,10 +1897,10 @@ function syncSoilSection() {
   const end = document.getElementById('soilSeasonEnd').value;
   const season = seasonalClimate(state.weather.normals, start, end);
   if (!season) {
-    note.textContent = 'Choose the planting start and end months. Local 10-year averages will be calculated for those months; enter planned-season rainfall separately.';
+    note.textContent = 'Choose the planting start and end months. Local 10-year temperature, humidity, and rainfall normals for those months will flow from Weather Advisory into this prediction.';
     return;
   }
-  note.textContent = `Using local 10-year averages for ${season.months.join('–')}: ${season.temperature.toFixed(1)}°C and ${season.humidity.toFixed(1)}% humidity. Enter expected rainfall for the planned crop season separately.`;
+  note.textContent = `Weather Advisory supplies local 10-year normals for ${season.months.join('–')}: ${season.temperature.toFixed(1)}°C, ${season.humidity.toFixed(1)}% humidity, and ${season.rainfall.toFixed(1)} mm total rainfall. This is a historical climate normal, not a forecast for the coming season.`;
 }
 
 document.getElementById('soilSeasonStart').addEventListener('change', syncSoilSection);
@@ -1611,15 +1918,32 @@ document.getElementById('btnWeather').addEventListener('click', async () => {
   div.innerHTML = '<div class="alert alert-info" role="status" aria-live="polite">Fetching current weather and 10-year climate normals for this location. This can take several seconds.</div>';
 
   try {
-    const { lat, lon, city: selectedCity } = state.location;
+    const requestedLocation = { ...state.location };
+    const { lat, lon, city: selectedCity } = requestedLocation;
     const city = selectedCity || 'Selected location';
     const res = await get(`/api/weather?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&city=${encodeURIComponent(city)}`, 35000);
-    if (!res?.success || !res.current || !res.normals || !Array.isArray(res.advisory)) {
-      throw new Error(res?.error || 'Weather service returned incomplete data. Please try again.');
+    if (!res?.success) throw new Error(res?.error || 'Weather service could not fetch this location. Please try again.');
+    const missing = [];
+    if (!res.current) missing.push('current conditions');
+    if (!res.normals?.monthly || !Object.keys(res.normals.monthly).length) missing.push('monthly climate normals');
+    if (!res.weather_token) missing.push('the signed location-to-weather link');
+    if (!Array.isArray(res.advisory)) missing.push('the advisory');
+    if (missing.length) {
+      throw new Error(`Weather service response is missing ${missing.join(', ')}. Restart the local server and try again; if it continues, share this message.`);
+    }
+    if (!state.location || Number(state.location.lat) !== Number(lat) || Number(state.location.lon) !== Number(lon)) {
+      throw new Error('The selected farm changed while weather was loading. Fetch weather again for the current location.');
     }
 
     state.weather = res;
-    syncProfitSection();
+    // Reverse geocoding supplies names only. Keep the exact selected coordinates
+    // that were signed into the weather token for the soil request.
+    if (res.farm_location) state.location = { ...requestedLocation, ...res.farm_location, lat: requestedLocation.lat, lon: requestedLocation.lon };
+    saveWeatherContext();
+    const displayLocation = res.farm_location?.label || city;
+    document.getElementById('locationSearchStatus').textContent = `Weather is linked to ${displayLocation}.`;
+    document.getElementById('locationConfirmed').innerHTML = `<div class="location-chip">Farm location: ${escapeHtml(displayLocation)}</div>`;
+      syncSoilSection();
 
     const cur = res.current;
     const norm = res.normals;
@@ -1631,7 +1955,7 @@ document.getElementById('btnWeather').addEventListener('click', async () => {
     <div class="weather-strip">
       <div>
         <div class="weather-big">${escapeHtml(cur.temp)}°C</div>
-        <div class="weather-desc">${escapeHtml(cur.weather_desc)} — ${escapeHtml(city)}</div>
+          <div class="weather-desc">${escapeHtml(cur.weather_desc)} — ${escapeHtml(displayLocation)}</div>
       </div>
       <div class="weather-stats-row">
         <div class="weather-stat">
@@ -1667,10 +1991,8 @@ document.getElementById('btnWeather').addEventListener('click', async () => {
       </div>
     </div>
     `;
-    await translateElement(div);
+    try { await translateElement(div); } catch (_) { /* Translation must not invalidate fetched weather. */ }
   } catch (error) {
-    state.weather = null;
-    try { syncProfitSection(); } catch (_) {}
     div.innerHTML = `<div class="alert alert-danger" role="alert">Weather advisory failed: ${escapeHtml(error.message || 'Unknown error')}</div>`;
   } finally {
     btn.disabled = false;
@@ -1694,7 +2016,7 @@ document.getElementById('mspFilter').addEventListener('change', () => {
 function drawMspChart(filter) {
   const data = state.mspData;
   if (!data) return;
-  const core = ['rice', 'wheat', 'maize', 'cotton', 'groundnut'];
+  const core = ['rice', 'wheat', 'maize', 'cotton', 'groundnut', 'sugarcane'];
   const crops = filter === 'all' ? core.filter(k => data[k]) : (data[filter] ? [filter] : []);
   const palette = ['#3A6B35', '#5B8FB9', '#E8830A', '#7B4F2E', '#C0392B'];
 
@@ -1702,17 +2024,18 @@ function drawMspChart(filter) {
     x: Object.keys(data[c]).map(Number),
     y: Object.values(data[c]),
     mode: 'lines+markers',
-    name: c.charAt(0).toUpperCase() + c.slice(1),
+    name: c === 'sugarcane' ? 'Sugarcane' : c.charAt(0).toUpperCase() + c.slice(1),
     line: { color: palette[idx % palette.length], width: 2.5 },
     marker: { size: 7 },
-    hovertemplate: `<b>${c}</b><br>Marketing-season start: %{x}<br>Support price: ₹%{y}/q${c === 'sugarcane' ? ' FRP' : ''}<extra></extra>`,
+    hovertemplate: `<b>${c === 'sugarcane' ? 'Sugarcane' : c.charAt(0).toUpperCase() + c.slice(1)}</b><br>Marketing-season start year: %{x}<br>${c === 'sugarcane' ? 'Administered Fair and Remunerative Price (FRP)' : 'Minimum Support Price (MSP)'}: ₹%{y}/quintal<extra></extra>`,
   }));
 
   Plotly.newPlot('mspChart', traces, {
+    title: { text: filter === 'sugarcane' ? 'Sugarcane Price' : filter === 'all' ? 'Key crops' : `${filter.charAt(0).toUpperCase() + filter.slice(1)} Minimum Support Price (MSP)`, x: 0, xanchor: 'left', font: { size: 17, color: '#20343D' } },
     xaxis: { title: 'Marketing-season start year', dtick: 1, gridcolor: '#f0e8df' },
-    yaxis: { title: 'Support price (₹/quintal)', gridcolor: '#f0e8df' },
+    yaxis: { title: filter === 'all' || filter === 'sugarcane' ? 'Price (₹/quintal)' : 'MSP (₹/quintal)', gridcolor: '#f0e8df' },
     legend: { orientation: 'h', y: 1.08 },
-    margin: { l: 60, r: 20, t: 36, b: 50 },
+    margin: { l: 80, r: 20, t: 68, b: 55 },
     plot_bgcolor: 'rgba(0,0,0,0)',
     paper_bgcolor: 'rgba(0,0,0,0)',
     hovermode: 'x unified',
@@ -1720,99 +2043,12 @@ function drawMspChart(filter) {
   }, { responsive: true, displayModeBar: false });
 }
 
-/* ── Profitability ── */
-function syncProfitSection() {
-  const warn = document.getElementById('profitNoWeather');
-  warn.style.display = state.weather ? 'none' : 'block';
-}
-
-document.getElementById('btnProfit').addEventListener('click', async () => {
-  const btn = document.getElementById('btnProfit');
-  const div = document.getElementById('profitResult');
-  const land = Number(document.getElementById('landInput').value);
-  const budget = Number(document.getElementById('budgetInput').value);
-  const crop = document.getElementById('cropSelect').value;
-  if (!Number.isFinite(land) || land < 0.5 || land > 100) {
-    div.innerHTML = '<div class="alert alert-danger" role="alert">Enter land size from 0.5 to 100 acres.</div>';
-    return;
-  }
-  if (!Number.isFinite(budget) || budget <= 0) {
-    div.innerHTML = '<div class="alert alert-danger" role="alert">Budget must be greater than ₹0. No estimate was calculated.</div>';
-    return;
-  }
-  if (!state.weather?.normals || !Number.isFinite(Number(state.weather.normals.annual_rainfall_mm))) {
-    div.innerHTML = '<div class="alert alert-warning" role="alert">Fetch local weather first. A default rainfall value would make this estimate misleading.</div>';
-    return;
-  }
-
-  btn.disabled = true;
-  btn.innerHTML = `<span class="spinner"></span> Calculating...`;
-  div.innerHTML = '<div class="alert alert-info" role="status">Calculating this illustrative scenario…</div>';
-  const rainfall = Number(state.weather.normals.annual_rainfall_mm) / 10;
-
-  const res = await post('/api/profit', { crop, land, budget, rainfall, lang: state.lang })
-    .catch(error => ({ error: error.message || 'Could not reach the profitability service.' }));
-  btn.disabled = false;
-  btn.innerHTML = `<i data-lucide="calculator"></i> <span>${tr('check_btn')}</span>`;
-  if (window.lucide) lucide.createIcons();
-
-  if (!res || res.error) {
-    div.innerHTML = `<div class="alert alert-danger" role="alert">${escapeHtml(res?.error || 'Error fetching result')}</div>`;
-    return;
-  }
-
-  const decisionClass = res.decision.includes('✅')
-    ? 'decision-green' : res.decision.includes('⚠️')
-    ? 'decision-amber' : 'decision-red';
-
-  div.innerHTML = `
-    <div class="decision-banner ${decisionClass}">${escapeHtml(res.decision)}</div>
-    <p class="form-hint">Illustrative scenario using fixed reference costs, yields and prices. These are not live mandi quotes or guaranteed farm outcomes. Yield and revenue show the scenario if fully funded.</p>
-    <div class="metrics-grid">
-      <div class="metric-tile"><div class="label">Total Cost</div><div class="value">₹${fmt(res.cost)}</div></div>
-      <div class="metric-tile"><div class="label">Illustrative Yield</div><div class="value">${res.yield} ${crop === 'sugarcane' ? 't' : 'qtl'}</div></div>
-      <div class="metric-tile"><div class="label">Revenue</div><div class="value">₹${fmt(res.revenue)}</div></div>
-      <div class="metric-tile"><div class="label">Scenario Net</div><div class="value">₹${fmt(res.profit)}</div></div>
-      <div class="metric-tile"><div class="label">50% Revenue Scenario</div><div class="value">₹${fmt(res.revenue_half_scenario)}</div></div>
-      <div class="metric-tile"><div class="label">Risk Level</div>
-        <div class="value"><span class="badge ${res.risk==='Low'?'badge-green':res.risk==='Medium'?'badge-amber':'badge-red'}">${res.risk}</span></div>
-      </div>
-    </div>
-    <div class="alert alert-info">${res.best_crop_label
-      ? `${tr('best_crop_msg')}: <strong>${escapeHtml(res.best_crop_label)}</strong> — best illustrative risk-adjusted scenario among crops whose estimated cost fits this budget (₹${fmt(res.best_score)}).`
-      : 'No crop in this comparison has an estimated cost within the entered budget.'}</div>
-    ${res.msp_crop && Object.keys(res.msp_crop).length ? `
-    <div class="card">
-      <div class="section-title">Government support-price trend — ${crop.charAt(0).toUpperCase() + crop.slice(1)}</div>
-      <div class="chart-box"><div id="profitMspChart" style="height:260px"></div></div>
-    </div>` : ''}
-  `;
-  await translateElement(div);
-
-  if (res.msp_crop && Object.keys(res.msp_crop).length) {
-    Plotly.newPlot('profitMspChart', [{
-      x: Object.keys(res.msp_crop).map(Number),
-      y: Object.values(res.msp_crop),
-      mode: 'lines+markers',
-      line: { color: '#3A6B35', width: 2.5 },
-      marker: { size: 7, color: '#5A9E4F' },
-      hovertemplate: `Support price: ₹%{y}/q${crop === 'sugarcane' ? ' FRP' : ''}<extra></extra>`,
-    }], {
-      xaxis: { title: 'Year', dtick: 1, gridcolor: '#f0e8df' },
-      yaxis: { title: '₹/quintal', gridcolor: '#f0e8df' },
-      margin: { l: 55, r: 20, t: 20, b: 45 },
-      plot_bgcolor: 'rgba(0,0,0,0)', paper_bgcolor: 'rgba(0,0,0,0)',
-      font: { family: 'Plus Jakarta Sans, sans-serif', size: 11 },
-    }, { responsive: true, displayModeBar: false });
-  }
-});
-
 /* ── Soil & Crop Prediction ── */
 document.getElementById('btnSoilFull').addEventListener('click', async () => {
   const btn = document.getElementById('btnSoilFull');
   const result = document.getElementById('predictResult');
-  if (!state.weather?.normals) {
-    result.innerHTML = '<div class="alert alert-warning" role="alert">Fetch local weather first so the model can use local temperature and humidity.</div>';
+  if (!state.weather?.normals || !state.weather?.weather_token || !state.location) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Location and weather are not linked yet. Choose your farm location, then fetch Weather Advisory. If you already did this in another tab, fetch it once in this tab too.</div>';
     return;
   }
   const normals = state.weather.normals;
@@ -1821,24 +2057,17 @@ document.getElementById('btnSoilFull').addEventListener('click', async () => {
     result.innerHTML = '<div class="alert alert-warning" role="alert">Select a valid planting season. Temperature and humidity need local 10-year averages for those months.</div>';
     return;
   }
-  const measuredIds = ['soilN', 'soilP', 'soilK', 'soilPh', 'soilRainfall'];
+  if (!document.getElementById('soilWaterSource').value) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Choose the main water source available to this farm.</div>';
+    return;
+  }
+  const measuredIds = ['soilN', 'soilP', 'soilK', 'soilPh'];
   if (measuredIds.some(id => document.getElementById(id).value.trim() === '')) {
-    result.innerHTML = '<div class="alert alert-warning" role="alert">Enter measured soil N, P, K, pH and planned-season rainfall.</div>';
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Enter measured soil N, P, K and pH. Weather Advisory supplies the climate inputs.</div>';
     return;
   }
-  const rainfall = Number(document.getElementById('soilRainfall').value);
-  if (!Number.isFinite(rainfall) || rainfall < 20.2 || rainfall > 298.6) {
-    result.innerHTML = '<div class="alert alert-warning" role="alert">Enter planned-season rainfall within the model training range of 20.2–298.6 mm.</div>';
-    return;
-  }
-  const land = Number(document.getElementById('soilLand').value);
-  const budget = Number(document.getElementById('soilBudget').value);
-  if (!Number.isFinite(land) || land < 0.5 || land > 100) {
-    result.innerHTML = '<div class="alert alert-warning" role="alert">Enter land size from 0.5 to 100 acres.</div>';
-    return;
-  }
-  if (!Number.isFinite(budget) || budget <= 0) {
-    result.innerHTML = '<div class="alert alert-warning" role="alert">Budget must be greater than ₹0. No estimate was calculated.</div>';
+  if (!state.location.state) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Could not verify the farm state. Choose the exact village/town search result and fetch weather again.</div>';
     return;
   }
   btn.disabled = true;
@@ -1846,20 +2075,26 @@ document.getElementById('btnSoilFull').addEventListener('click', async () => {
   const payload = {
     N: Number(document.getElementById('soilN').value), P: Number(document.getElementById('soilP').value),
     K: Number(document.getElementById('soilK').value), ph: Number(document.getElementById('soilPh').value),
-    land, budget,
-    temperature: Number(season.temperature.toFixed(2)), humidity: Number(season.humidity.toFixed(2)), rainfall,
-    profit_rainfall: Number(normals.annual_rainfall_mm) / 10, lang: state.lang
+    npk_units: { N: document.getElementById('soilNUnit').value, P: document.getElementById('soilPUnit').value, K: document.getElementById('soilKUnit').value },
+    npk_status: { N: document.getElementById('soilNStatus').value, P: document.getElementById('soilPStatus').value, K: document.getElementById('soilKStatus').value },
+    weather_token: state.weather.weather_token,
+    location: { label: state.location.label, state: state.location.state, district: state.location.district, country: state.location.country, lat: state.location.lat, lon: state.location.lon },
+    planting_month: Number(document.getElementById('soilSeasonStart').value),
+    harvest_month: Number(document.getElementById('soilSeasonEnd').value),
+    water_source: document.getElementById('soilWaterSource').value,
+    lang: state.lang
   };
   try {
     const res = await post('/api/soil-recommend', payload);
     if (!res.recommendations) throw new Error(res.error || 'Recommendation failed.');
-    const recs = [...res.recommendations].sort((a, b) => b.model_score - a.model_score);
-    result.innerHTML = `<div class="card"><div class="section-title">Crop matches ranked by model score</div>
-      <p class="form-hint">Model score is a Random Forest vote share for this benchmark label, not a calibrated probability or guarantee of field success. Inputs are checked against nearby examples in the benchmark; the Kaggle data has no farm locations or observed crop outcomes. Temperature and humidity use fetched local 10-year averages for ${season.months.join('–')}. Rainfall is the planned season amount.</p>
-      <p class="form-hint">Cost, profit and risk columns are illustrative estimates from fixed assumptions; they do not use live mandi prices. Profit figures assume the full estimated cost is funded.</p>
-      <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Crop</th><th>Model score</th><th>Illustrative cost</th><th>Illustrative profit</th><th>Budget fit</th><th>Scenario risk</th></tr></thead>
-      <tbody>${recs.map(r => `<tr><td style="font-weight:600;text-transform:capitalize">${escapeHtml(r.label || r.crop)}</td><td>${r.model_score}%</td><td>₹${fmt(r.cost)}</td><td>₹${fmt(r.profit)}</td><td>${r.affordable ? 'Within budget' : 'Over budget'}</td><td>${escapeHtml(r.risk)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="form-hint">Holdout accuracy ${Math.round(res.model_metrics.accuracy*10000)/100}% · balanced accuracy ${Math.round(res.model_metrics.balanced_accuracy*10000)/100}% · macro F1 ${Math.round(res.model_metrics.macro_f1*10000)/100}%</p></div>`;
+    const recs = res.recommendations || [];
+    const fmtYield = value => Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    result.innerHTML = recs.length ? `<div class="card"><div class="section-title">Crops supported by local evidence</div>
+      <p class="form-hint">${escapeHtml(res.region.district || res.region.state)}, ${escapeHtml(res.region.state)} · ${escapeHtml(res.season)} planting window · public yield reference ${escapeHtml(res.reference_period.join(' to '))}. The workflow screens season, broad pH/temperature bounds, duration and water balance, then ranks candidates by historical yield. This is not a field-tested guarantee, probability or profit forecast.</p>
+      <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Crop</th><th>Historical median yield (kg/ha)</th><th>Middle historical range</th><th>Local vs state yield</th><th>Evidence and cautions</th></tr></thead>
+      <tbody>${recs.map(r => `<tr><td style="font-weight:600">${escapeHtml(r.label)}</td><td>${fmtYield(r.expected_historical_yield_kg_per_ha)}</td><td>${fmtYield(r.historical_yield_range_kg_per_ha[0])}–${fmtYield(r.historical_yield_range_kg_per_ha[1])}</td><td>${r.local_yield_vs_state_index == null ? 'State reference only' : `${r.local_yield_vs_state_index >= 1 ? '+' : ''}${((r.local_yield_vs_state_index-1)*100).toFixed(0)}%`}</td><td>${escapeHtml(r.history.support_level)} · ${r.history.observations} records, ${escapeHtml(r.history.years[0])}–${escapeHtml(r.history.years.at(-1))}${r.cautions.length ? ` · ${escapeHtml(r.cautions.join('; '))}` : ''}</td></tr>`).join('')}</tbody></table></div>
+      <p class="form-hint">Crops are ordered by local yield relative to each crop’s own state/season reference; unlike crops are never ranked by raw kg/ha. APY records crops that were grown and cannot show counterfactual suitability, prices or profit. Discuss the candidate list with your local agriculture officer. Repeated linked harvest outcomes under similar conditions can personalize it.</p></div>` : `<div class="alert alert-warning">No crop passed the season, water, broad environment and local-history checks. Try a verified location/season and review irrigation with your local agriculture officer. The app will not guess when evidence is insufficient.</div>`;
+    await translateElement(result);
     if (window.lucide) lucide.createIcons();
   } catch (error) {
     result.innerHTML = `<div class="alert alert-danger" role="alert">${escapeHtml(error.message)}</div>`;
@@ -1870,54 +2105,117 @@ document.getElementById('btnSoilFull').addEventListener('click', async () => {
   }
 });
 
-/* ── Model Accuracy ── */
+/* ── Model Evaluation ── */
 async function renderModelAccuracy() {
   if (!state.accuracies) {
     state.accuracies = await get('/api/accuracies').catch(() => null);
   }
-  if (!state.accuracies) return;
-  const params = { N: 'Nitrogen (N)', P: 'Phosphorus (P)', K: 'Potassium (K)', ph: 'pH' };
-  const html = Object.entries(state.accuracies).map(([k, v]) => `
-    <div class="acc-chip"><div class="param">${params[k] || k}</div><div class="pct">${v}%</div></div>
-  `).join('');
-  document.getElementById('modelAccCards').innerHTML = html;
-  document.getElementById('soilAccuracy').innerHTML = html;
-}
-
-async function renderConfusionMatrix() {
-  const target = document.getElementById('confusionMatrixChart');
-  try {
-    if (!state.modelEvaluation) state.modelEvaluation = await get('/api/model-evaluation');
-    const { classes, confusion_matrix: matrix } = state.modelEvaluation;
-    if (!Array.isArray(classes) || !Array.isArray(matrix) || matrix.length !== classes.length ||
-        matrix.some(row => !Array.isArray(row) || row.length !== classes.length)) {
-      throw new Error('The model evaluation response has an invalid confusion matrix.');
-    }
-    const labels = classes.map(label => String(label).replace(/^./, char => char.toUpperCase()));
-    await Plotly.newPlot(target, [{
-      type: 'heatmap', x: labels, y: labels, z: matrix,
-      colorscale: [[0, '#fffaf3'], [1, '#3a6b35']],
-      colorbar: { title: 'Test rows' },
-      hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Rows: %{z}<extra></extra>',
-      xgap: 1, ygap: 1,
-    }], {
-      xaxis: { title: 'Predicted crop', side: 'bottom', tickangle: -45, automargin: true },
-      yaxis: { title: 'Actual crop', autorange: 'reversed', automargin: true },
-      margin: { l: 105, r: 30, t: 20, b: 120 },
-      plot_bgcolor: '#fffaf3', paper_bgcolor: 'rgba(0,0,0,0)',
-      font: { family: 'Plus Jakarta Sans, sans-serif', size: 10 },
-    }, { responsive: true, displayModeBar: false });
-  } catch (error) {
-    target.innerHTML = `<div class="alert alert-danger" role="alert">Could not load the holdout confusion matrix: ${escapeHtml(error.message || 'Unknown error')}</div>`;
+  const summary = document.getElementById('modelEvaluationSummary');
+  if (!state.accuracies || state.accuracies.error) {
+    summary.textContent = state.accuracies?.error || 'Model evaluation is unavailable.';
+    await translateElement(summary);
+    return;
+  }
+  const evaluation = state.accuracies.evaluation || {};
+  const coverage = value => value == null ? '—' : `${value}%`;
+  const groups = [
+    { title: 'Data split', metrics: [
+      ['Training years', evaluation.train_years?.length ? `${evaluation.train_years[0]} to ${evaluation.train_years[evaluation.train_years.length - 1]}` : '—'],
+      ['Training records', evaluation.train_rows ?? '—'],
+      ['Held-out test years', evaluation.test_years?.length ? `${evaluation.test_years[0]} to ${evaluation.test_years[evaluation.test_years.length - 1]}` : '—'],
+      ['Held-out test records', evaluation.test_rows ?? '—'],
+    ]},
+    { title: 'District-level yield reference', metrics: [
+      ['Mean absolute error (MAE)', evaluation.district?.mae_kg_per_ha == null ? '—' : `${fmt(evaluation.district.mae_kg_per_ha)} kg/ha`],
+      ['Root mean squared error (RMSE)', evaluation.district?.rmse_kg_per_ha == null ? '—' : `${fmt(evaluation.district.rmse_kg_per_ha)} kg/ha`],
+      ['Evidence coverage', coverage(evaluation.district?.coverage_percent)],
+    ]},
+    { title: 'State fallback yield reference', metrics: [
+      ['Mean absolute error (MAE)', evaluation.state_fallback?.mae_kg_per_ha == null ? '—' : `${fmt(evaluation.state_fallback.mae_kg_per_ha)} kg/ha`],
+      ['Root mean squared error (RMSE)', evaluation.state_fallback?.rmse_kg_per_ha == null ? '—' : `${fmt(evaluation.state_fallback.rmse_kg_per_ha)} kg/ha`],
+      ['Evidence coverage', coverage(evaluation.state_fallback?.coverage_percent)],
+    ]},
+  ];
+  summary.innerHTML = `<p><strong>Approach:</strong> ${escapeHtml(state.accuracies.model_name)} (${escapeHtml(state.accuracies.model_version || 'version not reported')}). Agronomy rules screen candidates, and historical yields provide regional reference ranks.</p><p><strong>Validation:</strong> chronological 70/30 holdout by crop year. The later test years were held back from model fitting.</p>`;
+  document.getElementById('modelMetricCards').innerHTML = groups.map(group => `<section class="model-metric-group"><h3>${escapeHtml(group.title)}</h3><div class="model-metric-grid">${group.metrics.map(([name, value]) => `<div class="model-metric-tile"><div class="label">${escapeHtml(name)}</div><div class="value">${escapeHtml(String(value))}</div></div>`).join('')}</div></section>`).join('');
+  const limitations = (state.accuracies.limitations || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
+  document.getElementById('modelLimitations').innerHTML = `<div class="model-evaluation-notes-grid"><section class="model-evaluation-note"><h3>Reading the metrics</h3><ul><li><strong>MAE:</strong> average absolute yield error. Lower is better.</li><li><strong>RMSE:</strong> gives larger errors more weight. Lower is better.</li><li><strong>Coverage:</strong> share of held-out records with enough history for an estimate.</li></ul></section><section class="model-evaluation-note"><h3>Data limits</h3><ul>${limitations}<li>These scores measure yield estimation, not whether a crop is the best choice for an individual farm.</li></ul></section></div>`;
+  if (currentLang !== 'en') {
+    await Promise.all(['modelEvaluationSummary', 'modelMetricCards', 'modelLimitations']
+      .map(id => translateElement(document.getElementById(id)).catch(() => {})));
   }
 }
 
+document.getElementById('contactForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const result = document.getElementById('contactResult');
+  const button = document.getElementById('contactSubmit');
+  if (!form.checkValidity()) { form.reportValidity(); return; }
+  const message = document.getElementById('contactMessage').value.trim();
+  if (message.length < 20) {
+    result.className = 'contact-result alert alert-warning';
+    result.textContent = 'Please add a little more detail (at least 20 characters).';
+    return;
+  }
+  button.disabled = true;
+  result.textContent = '';
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name: document.getElementById('contactName').value.trim(),
+        email: document.getElementById('contactEmail').value.trim(),
+        mobile: document.getElementById('contactMobile').value.trim(),
+        topic: document.getElementById('contactTopic').value,
+        message,
+        website: document.getElementById('contactWebsite').value,
+      }),
+    });
+    const data = await response.json();
+    result.className = `contact-result alert ${response.ok ? 'alert-success' : 'alert-warning'}`;
+    result.textContent = data.message || data.error || 'We could not send your message. Please try again later.';
+    if (response.ok) form.reset();
+  } catch {
+    result.className = 'contact-result alert alert-warning';
+    result.textContent = 'Network error. Please try again when the site is available.';
+  } finally { button.disabled = false; }
+});
+
 /* ── Boot ── */
+window.__authReady = (async () => {
+  try {
+    const d = await get('/api/auth/me');
+    window.__currentUser = d.user || null;
+    if (d.user) {
+      document.getElementById('login-link').style.display = 'none';
+      document.getElementById('guestFeaturePrompt').style.display = 'none';
+      document.getElementById('user-name').textContent = d.user.name;
+      document.getElementById('logout-btn').style.display = 'inline-block';
+    } else {
+      document.getElementById('user-name').textContent = 'Guest';
+    }
+    return window.__currentUser;
+  } catch {
+    window.__currentUser = null;
+    return null;
+  }
+})();
+
 (async () => {
   await initTranslations();
-  get('/api/msp').then(d => { state.mspData = d; });
-  renderModelAccuracy();
-  requestAnimationFrame(() => requestAnimationFrame(() => buildSnapshot()));
+  // Capture the English baseline before waiting for session and saved-farm
+  // network calls, so the language control is ready immediately.
+  buildSnapshot();
+  const user = await window.__authReady;
+  if (user) {
+    await restoreSavedFarmLocation();
+    restoreWeatherContext();
+    get('/api/msp').then(d => { state.mspData = d; });
+    renderModelAccuracy();
+    const requested = location.hash.startsWith('#sec-') ? location.hash.slice(5) : '';
+    if (requested && document.getElementById(`sec-${requested}`)) navigate(requested);
+  }
 })();
 
 /* ── Live mandi prices ── */
@@ -1959,6 +2257,7 @@ document.getElementById('btnPricePredict').addEventListener('click', async () =>
       `<option value="${i}">${escapeHtml(m.market)} — ${escapeHtml(m.district)}, ${escapeHtml(m.state)}</option>`
     ).join('');
     marketSelect.dataset.markets = JSON.stringify(markets);
+    await translateElement(marketSelect);
     document.getElementById('ppForecastControls').hidden = markets.length === 0;
     const refreshed = response.source_retrieved_at ? new Date(response.source_retrieved_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'not reported';
     status.textContent = `Source: ${response.source}. Latest arrival date: ${response.latest_date || 'not reported'}. Feed last refreshed: ${refreshed}. Prices in ₹ per quintal.`;
@@ -1993,7 +2292,14 @@ document.getElementById('btnMandiForecast').addEventListener('click', async () =
       status.textContent = `${data.message} Checking the forecast against past market prices…`;
       data = await post('/api/mandi-forecast', { ...payload, history_token: data.history_token }, 125000);
     }
-    if (data.error) throw new Error(data.error);
+    if (data.error) {
+      const insufficient = data.reason === 'insufficient_forecast_evidence';
+      status.textContent = insufficient
+        ? 'The selected mandi does not have enough reliable history for a six-month estimate.'
+        : 'The six-month estimate could not be completed for this mandi.';
+      result.innerHTML = `<div class="alert ${insufficient ? 'alert-info' : 'alert-warning'}" role="status">${escapeHtml(data.error)}${insufficient ? ' Live price observations above are still available. You can try another mandi with more regular trading history; the app will not fill missing prices with guesses.' : ''}</div>`;
+      return;
+    }
     if (!Array.isArray(data.forecast) || data.forecast.length !== 6) {
       throw new Error('The provider did not return a complete six-month forecast.');
     }
@@ -2001,6 +2307,7 @@ document.getElementById('btnMandiForecast').addEventListener('click', async () =
     const bt = data.backtest;
     status.textContent = `Walk-forward check: ${bt.model_mape_percent}% average absolute percentage error across ${Math.min(...bt.origin_count_per_horizon)} tests per month; ${bt.baseline_improvement_percent}% lower MAE than holding the latest observed price constant.`;
     result.innerHTML = `<div class="card"><div class="section-title">${escapeHtml(data.commodity)} — ${escapeHtml(data.market)}, ${escapeHtml(market.district)}, ${escapeHtml(market.state)}</div><p class="form-hint">Projected monthly modal price in ₹ per quintal. Gross values multiply that price by your entered ${escapeHtml(quantity)} quintals; they exclude transport, fees, storage and other costs.</p><div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Month</th><th>Projected modal price (₹/q)</th><th>Gross value for ${escapeHtml(quantity)} q</th></tr></thead><tbody>${data.forecast.map(row => `<tr><td>${escapeHtml(row.month)}</td><td style="font-weight:700">${rupees(row.price_per_quintal)}</td><td>${rupees(row.estimated_gross_value)}</td></tr>`).join('')}</tbody></table></div><p class="form-hint">History used: ${escapeHtml(data.history.observed_months)} observed months (${escapeHtml(data.history.from)} to ${escapeHtml(data.history.through)}). Backtest baseline MAE ₹${escapeHtml(bt.baseline_mae)}/q; model MAE ₹${escapeHtml(bt.model_mae)}/q. ${escapeHtml(data.disclaimer)}</p></div>`;
+    await translateElement(result);
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -2012,25 +2319,39 @@ document.getElementById('btnMandiForecast').addEventListener('click', async () =
    LIVE TRANSLATION ENGINE
 ═══════════════════════════════════════════════════ */
 const LANG_CFG = {
-  en: { label: 'English', flag: 'EN', mymemory: 'en', libre: 'en' },
-  hi: { label: 'हिंदी',   flag: 'HI', mymemory: 'hi-IN', libre: 'hi' },
-  kn: { label: 'ಕನ್ನಡ',  flag: 'KN', mymemory: 'kn', libre: 'kn' },
-  ta: { label: 'தமிழ்',   flag: 'TA', mymemory: 'ta-IN', libre: 'ta' },
-  te: { label: 'తెలుగు',  flag: 'TE', mymemory: 'te', libre: 'te' },
-  ml: { label: 'മലയാളം', flag: 'ML', mymemory: 'ml', libre: 'ml' },
+  en: { label: 'English', flag: 'EN', mymemory: 'en', libre: 'en', api: 'English' },
+  hi: { label: 'हिंदी',   flag: 'HI', mymemory: 'hi-IN', libre: 'hi', api: 'Hindi' },
+  kn: { label: 'ಕನ್ನಡ',  flag: 'KN', mymemory: 'kn', libre: 'kn', api: 'Kannada' },
+  ta: { label: 'தமிழ்',   flag: 'TA', mymemory: 'ta-IN', libre: 'ta', api: 'Tamil' },
+  te: { label: 'తెలుగు',  flag: 'TE', mymemory: 'te', libre: 'te', api: 'Telugu' },
+  ml: { label: 'മലയാളം', flag: 'ML', mymemory: 'ml', libre: 'ml', api: 'Malayalam' },
 };
 
 let SNAPSHOT = [];
+let PLACEHOLDER_SNAPSHOT = [];
+let OPTION_SNAPSHOT = [];
+let TRACKED_TEXT_NODES = new WeakSet();
+let TRACKED_PLACEHOLDERS = new WeakSet();
+let TRACKED_OPTIONS = new WeakSet();
+let TRANSLATED_OUTPUTS = new Set();
 let currentLang = 'en';
 const SKIP = new Set(['SCRIPT','STYLE','NOSCRIPT','HEAD','SVG','PATH','INPUT','TEXTAREA','SELECT','OPTION','CANVAS']);
-const SKIP_CLASSES = ['lang-picker','lang-btn','lang-dropdown','lang-option'];
+const SKIP_CLASSES = ['lang-picker','lang-btn','lang-dropdown','lang-option','translating-overlay'];
 
 function buildSnapshot() {
   SNAPSHOT = [];
+  PLACEHOLDER_SNAPSHOT = [];
+  OPTION_SNAPSHOT = [];
+  TRACKED_TEXT_NODES = new WeakSet();
+  TRACKED_PLACEHOLDERS = new WeakSet();
+  TRACKED_OPTIONS = new WeakSet();
   function walk(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const raw = node.textContent, trimmed = raw.trim();
-      if (trimmed.length >= 3 && /[a-zA-Z]{2,}/.test(trimmed)) SNAPSHOT.push({ node, original: raw });
+      if (trimmed.length >= 3 && /[a-zA-Z]{2,}/.test(trimmed)) {
+        SNAPSHOT.push({ node, original: raw });
+        TRACKED_TEXT_NODES.add(node);
+      }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       if (SKIP.has(node.tagName)) return;
       if (node.classList && SKIP_CLASSES.some(c => node.classList.contains(c))) return;
@@ -2040,7 +2361,18 @@ function buildSnapshot() {
   walk(document.body);
   document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el => {
     const orig = el.placeholder.trim();
-    if (orig.length >= 3 && /[a-zA-Z]{2,}/.test(orig)) el.dataset.origPlaceholder = orig;
+    if (orig.length >= 3 && /[a-zA-Z]{2,}/.test(orig)) {
+      el.dataset.origPlaceholder = orig;
+      PLACEHOLDER_SNAPSHOT.push({ element: el, original: orig });
+      TRACKED_PLACEHOLDERS.add(el);
+    }
+  });
+  document.querySelectorAll('select option').forEach(el => {
+    const orig = el.textContent.trim();
+    if (orig.length >= 3 && /[a-zA-Z]{2,}/.test(orig)) {
+      OPTION_SNAPSHOT.push({ element: el, original: orig });
+      TRACKED_OPTIONS.add(el);
+    }
   });
 }
 
@@ -2057,15 +2389,9 @@ async function fetchTranslationJson(url, timeoutMs = 4000) {
   }
 }
 async function translationsWithin(texts, lang, timeoutMs = 20000) {
-  let timer;
-  try {
-    return await Promise.race([
-      txBatch(texts, lang),
-      new Promise(resolve => { timer = setTimeout(() => resolve(null), timeoutMs); }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
+  // Do not race page-sized batches against a short timer: that discarded all
+  // successful translations when even one slow request exceeded 20 seconds.
+  return txBatch(texts, lang);
 }
 async function txMyMemory(text, mmCode) {
   try {
@@ -2086,8 +2412,19 @@ async function txOne(text, langKey) {
   const cfg = LANG_CFG[langKey];
   const cacheKey = `${cfg.mymemory}|${text}`;
   if (TX_CACHE[cacheKey] !== undefined) return TX_CACHE[cacheKey];
-  let result = await txMyMemory(text, cfg.mymemory);
+  // Use the app's server-side translation route first. This avoids browser
+  // cross-origin blocks and keeps the Sarvam credential on the server.
+  let result = null;
+  if (text.length <= 1000) {
+    try {
+      const data = await post('/api/translate', { text, source_lang: 'English', target_lang: cfg.api }, 25000);
+      if (typeof data?.translated_text === 'string' && data.translated_text.trim() && data.translated_text.trim() !== text) {
+        result = data.translated_text.trim();
+      }
+    } catch { /* Try public free translation providers below. */ }
+  }
   if (!result) result = await txGoogle(text, cfg.libre);
+  if (!result) result = await txMyMemory(text, cfg.mymemory);
   if (!result) result = text;
   TX_CACHE[cacheKey] = result;
   return result;
@@ -2118,27 +2455,50 @@ function hideOverlay() {
 }
 function restoreEnglish() {
   SNAPSHOT.forEach(({ node, original }) => { node.textContent = original; });
-  document.querySelectorAll('[data-orig-placeholder]').forEach(el => { el.placeholder = el.dataset.origPlaceholder; });
+  PLACEHOLDER_SNAPSHOT.forEach(({ element, original }) => { element.placeholder = original; });
+  OPTION_SNAPSHOT.forEach(({ element, original }) => { element.textContent = original; });
 }
 async function applyTranslation(lang) {
   const cfg = LANG_CFG[lang];
   if (!cfg) return;
   restoreEnglish();
+  TRANSLATED_OUTPUTS = new Set();
+  // Re-snapshot after restoring so inputs, options and content rendered since
+  // startup are included when changing languages.
+  buildSnapshot();
   if (lang === 'en') return;
   showOverlay(cfg.label);
   try {
-    const unique = [...new Set(SNAPSHOT.map(s => s.original.trim()))].filter(t => t.length >= 3 && /[a-zA-Z]{2,}/.test(t));
-    const translated = await translationsWithin(unique, lang);
+    const allOriginals = [
+      ...SNAPSHOT.map(s => s.original.trim()),
+      ...PLACEHOLDER_SNAPSHOT.map(s => s.original),
+      ...OPTION_SNAPSHOT.map(s => s.original),
+    ];
+    const unique = [...new Set(allOriginals)].filter(t => t.length >= 3 && /[a-zA-Z]{2,}/.test(t));
+    const translated = await translationsWithin(unique, lang, 120000);
     if (!translated || currentLang !== lang) return;
     const map = {};
     unique.forEach((t, i) => { map[t] = translated[i]; });
+    let applied = 0;
     SNAPSHOT.forEach(({ node, original }) => {
       const trimmed = original.trim(), tx = map[trimmed];
       if (tx && tx !== trimmed) {
         const lead = original.match(/^\s*/)[0], tail = original.match(/\s*$/)[0];
         node.textContent = lead + tx + tail;
+        applied++;
       }
     });
+    PLACEHOLDER_SNAPSHOT.forEach(({ element, original }) => {
+      const tx = map[original];
+      if (tx && tx !== original) { element.placeholder = tx; applied++; }
+    });
+    OPTION_SNAPSHOT.forEach(({ element, original }) => {
+      const tx = map[original];
+      if (tx && tx !== original) { element.textContent = tx; TRANSLATED_OUTPUTS.add(tx); applied++; }
+    });
+    if (!applied) window.alert(`Could not translate the page to ${cfg.label}. Check your internet connection and try again.`);
+  } catch {
+    if (currentLang === lang) window.alert(`Translation to ${cfg.label} failed. Check your internet connection and try again.`);
   } finally { hideOverlay(); }
 }
 
@@ -2157,6 +2517,7 @@ document.querySelectorAll('.lang-option').forEach(opt => {
     langDropdown.classList.remove('open');
     if (lang === currentLang) return;
     currentLang = lang;
+    state.lang = ({ en: 'English', hi: 'हिंदी (Hindi)', kn: 'ಕನ್ನಡ (Kannada)', ta: 'தமிழ் (Tamil)', te: 'తెలుగు (Telugu)', ml: 'മലയാളം (Malayalam)' })[lang] || 'English';
     await applyTranslation(lang);
   });
 });
@@ -2165,11 +2526,14 @@ document.addEventListener('click', e => { if (!e.target.closest('.lang-picker'))
 async function translateElement(container) {
   if (currentLang === 'en' || !container) return;
   const newNodes = [];
+  const newPlaceholders = [];
+  const newOptions = [];
   function walkNew(node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const raw = node.textContent, trimmed = raw.trim();
-      if (trimmed.length >= 3 && /[a-zA-Z]{2,}/.test(trimmed)) {
+      if (node.parentElement?.tagName !== 'OPTION' && !TRACKED_TEXT_NODES.has(node) && !TRANSLATED_OUTPUTS.has(trimmed) && trimmed.length >= 3 && /[a-zA-Z]{2,}/.test(trimmed)) {
         SNAPSHOT.push({ node, original: raw });
+        TRACKED_TEXT_NODES.add(node);
         newNodes.push({ node, original: raw });
       }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
@@ -2179,8 +2543,38 @@ async function translateElement(container) {
     }
   }
   walkNew(container);
-  if (!newNodes.length) return;
-  const unique = [...new Set(newNodes.map(s => s.original.trim()))].filter(t => t.length >= 3 && /[a-zA-Z]{2,}/.test(t));
+  const fields = [];
+  if (container.matches?.('input[placeholder],textarea[placeholder]')) fields.push(container);
+  fields.push(...container.querySelectorAll?.('input[placeholder],textarea[placeholder]') || []);
+  fields.forEach(element => {
+    const original = element.placeholder.trim();
+    if (!TRACKED_PLACEHOLDERS.has(element) && original.length >= 3 && /[a-zA-Z]{2,}/.test(original)) {
+      element.dataset.origPlaceholder = original;
+      const item = { element, original };
+      PLACEHOLDER_SNAPSHOT.push(item);
+      TRACKED_PLACEHOLDERS.add(element);
+      newPlaceholders.push(item);
+    }
+  });
+  const optionFields = [];
+  if (container.matches?.('option')) optionFields.push(container);
+  optionFields.push(...(container.querySelectorAll?.('option') || []));
+  optionFields.forEach(element => {
+    const original = element.textContent.trim();
+    if (!TRACKED_OPTIONS.has(element) && original.length >= 3 && /[a-zA-Z]{2,}/.test(original)) {
+      const item = { element, original };
+      OPTION_SNAPSHOT.push(item);
+      TRACKED_OPTIONS.add(element);
+      newOptions.push(item);
+    }
+  });
+  if (!newNodes.length && !newPlaceholders.length && !newOptions.length) return;
+  const originals = [
+    ...newNodes.map(s => s.original.trim()),
+    ...newPlaceholders.map(s => s.original),
+    ...newOptions.map(s => s.original),
+  ];
+  const unique = [...new Set(originals)].filter(t => t.length >= 3 && /[a-zA-Z]{2,}/.test(t));
   const lang = currentLang;
   const translated = await translationsWithin(unique, lang, 12000);
   if (!translated || currentLang !== lang) return;
@@ -2191,9 +2585,33 @@ async function translateElement(container) {
     if (tx && tx !== trimmed) {
       const lead = original.match(/^\s*/)[0], tail = original.match(/\s*$/)[0];
       node.textContent = lead + tx + tail;
+      TRANSLATED_OUTPUTS.add(tx);
     }
   });
+  newPlaceholders.forEach(({ element, original }) => {
+    const tx = map[original];
+    if (tx && tx !== original) element.placeholder = tx;
+  });
+  newOptions.forEach(({ element, original }) => {
+    const tx = map[original];
+    if (tx && tx !== original) { element.textContent = tx; TRANSLATED_OUTPUTS.add(tx); }
+  });
 }
+
+// New panels, results and field options are rendered after initial page load.
+// Translate those additions too while a non-English language is active.
+let translationObserverQueued = false;
+const translationObserver = new MutationObserver(records => {
+  if (currentLang === 'en' || translationObserverQueued) return;
+  translationObserverQueued = true;
+  queueMicrotask(async () => {
+    translationObserverQueued = false;
+    const roots = new Set(records.map(record => record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement).filter(Boolean));
+    const ordered = [...roots].filter(root => ![...roots].some(other => other !== root && other.contains(root)));
+    await Promise.all(ordered.map(root => translateElement(root).catch(() => {})));
+  });
+});
+translationObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
 
 /* ═══════════════════════════════════════════════════
    CHATBOT + AUDIO + VOICE
@@ -2428,21 +2846,6 @@ function rkMic() { rkRec = startSpeech('rk-input', 'rk-mic-btn', rkCurrentLang, 
 /* ═══════════════════════════════════════════════════
    AUTH + TWIN + SETTINGS
 ═══════════════════════════════════════════════════ */
-(async function () {
-  try {
-    const d = await get('/api/auth/me');
-    if (d.user) {
-      document.getElementById('login-link').style.display = 'none';
-      document.getElementById('user-name').textContent = d.user.name;
-      document.getElementById('logout-btn').style.display = 'inline-block';
-      window.__currentUser = d.user;
-    } else {
-      window.__currentUser = null;
-      document.getElementById('user-name').textContent = 'Guest';
-    }
-  } catch {}
-})();
-
 async function doLogout() {
   await post('/api/auth/logout', {});
   window.location.reload();
@@ -2461,41 +2864,32 @@ async function loadTwinDashboard() {
   try {
     const d = await get('/api/twin');
     const pm = d.profile || {};
-    const ph = d.profit_history || [];
     const sh = d.soil_history || [];
     const wh = d.weather_history || [];
-    const profits = ph.map(r => r.profit || 0);
-    const avgProfit = profits.length ? Math.round(profits.reduce((a, b) => a + b, 0) / profits.length) : 0;
+    const hh = d.harvest_history || [];
+    const pf = d.price_forecasts || [];
+    const soilScanSelect = document.getElementById('harvestSoilScan');
+    if (soilScanSelect) {
+      soilScanSelect.innerHTML = '<option value="">No linked recommendation</option>' + sh
+        .filter(r => r.id != null)
+        .map(r => `<option value="${Number(r.id)}">${escapeHtml(r.date || '')} · ${escapeHtml(r.recommended_crop || 'Soil scan')} · ${escapeHtml(r.location_label || 'location not saved')}</option>`).join('');
+    }
 
     document.getElementById('twinMetrics').innerHTML = `
-      <div class="metric-tile"><div class="label">Farm Size</div><div class="value">${pm.land_size || '—'} ac</div><div class="sub">${pm.location_label || 'Location not set'}</div></div>
-      <div class="metric-tile"><div class="label">Profit Sessions</div><div class="value">${ph.length}</div><div class="sub">Analyses logged</div></div>
-      <div class="metric-tile"><div class="label">Avg Profit</div><div class="value">₹${fmt(avgProfit)}</div><div class="sub">Per session</div></div>
+      <div class="metric-tile"><div class="label">Farm Size</div><div class="value">${escapeHtml(pm.land_size || '—')} ac</div><div class="sub">${escapeHtml(pm.location_label || 'Location not set')}</div></div>
+      <div class="metric-tile"><div class="label">Crop Screens</div><div class="value">${sh.length}</div><div class="sub">Saved soil and season records</div></div>
       <div class="metric-tile"><div class="label">Soil Scans</div><div class="value">${sh.length}</div><div class="sub">Readings logged</div></div>
       <div class="metric-tile"><div class="label">Weather Logs</div><div class="value">${wh.length}</div><div class="sub">Snapshots saved</div></div>
+      <div class="metric-tile"><div class="label">Harvest Outcomes</div><div class="value">${hh.length}</div><div class="sub">Farmer-recorded seasons</div></div>
+      <div class="metric-tile"><div class="label">Saved Price Forecasts</div><div class="value">${pf.length}</div><div class="sub">Selected mandi projections</div></div>
     `;
 
-    if (ph.length) {
-      document.getElementById('twinProfitHistory').innerHTML = `
-        <div style="overflow-x:auto"><table class="data-table">
-          <thead><tr><th>Date</th><th>Crop</th><th style="text-align:right">Land</th><th style="text-align:right">Profit</th><th>Risk</th></tr></thead>
-          <tbody>${ph.map(r => `
-            <tr>
-              <td style="color:var(--clay)">${r.date || '—'}</td>
-              <td style="font-weight:600;text-transform:capitalize">${r.crop || '—'}</td>
-              <td style="text-align:right">${r.land || '—'} ac</td>
-              <td style="text-align:right;font-weight:600;color:${(r.profit||0)>=0?'var(--leaf)':'var(--rust)'}">₹${fmt(r.profit || 0)}</td>
-              <td><span class="badge ${r.risk==='High'?'badge-red':r.risk==='Medium'?'badge-amber':'badge-green'}">${r.risk || '—'}</span></td>
-            </tr>`).join('')}
-          </tbody>
-        </table></div>`;
-    }
     if (sh.length) {
       document.getElementById('twinSoilHistory').innerHTML = sh.slice(0, 5).map(r => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--fog);font-size:.82rem">
-          <span style="color:var(--clay)">${r.date}</span>
+          <span style="color:var(--clay)">${escapeHtml(r.date || '')}</span>
           <span style="font-family:var(--font-mono)">N:${r.N} P:${r.P} K:${r.K} pH:${r.ph}</span>
-          <span class="badge badge-green">${r.recommended_crop || '—'}</span>
+          <span class="badge badge-green">${escapeHtml(r.recommended_crop || '—')}</span>
         </div>`).join('');
     }
     if (wh.length) {
@@ -2506,8 +2900,69 @@ async function loadTwinDashboard() {
           <span style="font-family:var(--font-mono)">${escapeHtml(r.temp)}°C · ${escapeHtml(r.rainfall_mm)}mm</span>
         </div>`).join('');
     }
+    const harvestHistory = document.getElementById('twinHarvestHistory');
+    if (harvestHistory) {
+      harvestHistory.innerHTML = hh.length ? `
+        <div style="overflow-x:auto"><table class="data-table">
+          <thead><tr><th>Year</th><th>Crop</th><th>Season</th><th>Water</th><th style="text-align:right">Area</th><th style="text-align:right">Yield</th><th style="text-align:right">Sale ₹/q</th><th style="text-align:right">Gross</th><th style="text-align:right">Net*</th></tr></thead>
+          <tbody>${hh.map(r => `<tr>
+            <td>${escapeHtml(r.crop_year)}</td><td style="text-transform:capitalize">${escapeHtml(r.crop)}</td>
+            <td>${MONTH_NAMES[(Number(r.planting_month)||1)-1]}–${MONTH_NAMES[(Number(r.harvest_month)||1)-1]}</td>
+            <td>${escapeHtml(r.water_source || '—')}</td><td style="text-align:right">${fmt(r.area_acres || 0)} ac</td>
+            <td style="text-align:right">${fmt(r.quantity_quintals || 0)} q (${fmt(r.yield_quintals_per_acre || 0)}/ac)</td>
+            <td style="text-align:right">₹${fmt(r.sale_price_per_quintal || 0)}</td><td style="text-align:right">₹${fmt(r.gross_revenue || 0)}</td>
+            <td style="text-align:right">${r.net_revenue == null ? '—' : `₹${fmt(r.net_revenue)}`}</td></tr>`).join('')}</tbody>
+        </table></div><div class="form-hint">*Net subtracts only the total cost you entered; blank means unknown.</div>`
+        : '<div class="form-hint">No harvest outcomes recorded yet.</div>';
+    }
+    const priceHistory = document.getElementById('twinPriceHistory');
+    if (priceHistory) {
+      priceHistory.innerHTML = pf.length ? `
+        <div style="overflow-x:auto"><table class="data-table">
+          <thead><tr><th>Date</th><th>Crop</th><th>Market</th><th>History through</th><th>First month</th><th>Sixth month</th></tr></thead>
+          <tbody>${pf.slice(0, 8).map(r => {
+            let forecast = [];
+            try { forecast = JSON.parse(r.forecast_json || '[]'); } catch {}
+            const first = forecast[0], last = forecast[forecast.length - 1];
+            return `<tr><td>${escapeHtml(r.created_at || '')}</td><td>${escapeHtml(r.commodity)}</td><td>${escapeHtml(r.market)}, ${escapeHtml(r.district)}, ${escapeHtml(r.state)}</td><td>${escapeHtml(r.observed_through || '—')}</td><td>${first ? `₹${fmt(first.price_per_quintal)}/q` : '—'}</td><td>${last ? `₹${fmt(last.price_per_quintal)}/q` : '—'}</td></tr>`;
+          }).join('')}</tbody>
+        </table></div><div class="form-hint">Saved projections are historical records, not live prices or updated forecasts.</div>`
+        : '<div class="form-hint">No six-month mandi projections saved yet.</div>';
+    }
   } catch (e) { console.error('Twin load error', e); }
 }
+
+async function saveHarvestOutcome() {
+  const result = document.getElementById('harvestSaveResult');
+  const button = document.getElementById('btnSaveHarvest');
+  const payload = {
+    crop: document.getElementById('harvestCrop').value,
+    crop_year: Number(document.getElementById('harvestYear').value),
+    planting_month: Number(document.getElementById('harvestPlantingMonth').value),
+    harvest_month: Number(document.getElementById('harvestMonth').value),
+    water_source: document.getElementById('harvestWaterSource').value,
+    area_acres: Number(document.getElementById('harvestArea').value),
+    quantity_quintals: Number(document.getElementById('harvestQuantity').value),
+    sale_price_per_quintal: Number(document.getElementById('harvestSalePrice').value),
+    total_cost: document.getElementById('harvestTotalCost').value === '' ? null : Number(document.getElementById('harvestTotalCost').value),
+    soil_scan_id: document.getElementById('harvestSoilScan').value || null,
+  };
+  if (Object.entries(payload).some(([k, v]) => k !== 'total_cost' && k !== 'soil_scan_id' && (v === '' || v == null || (typeof v === 'number' && !Number.isFinite(v))))) {
+    result.innerHTML = '<div class="alert alert-warning">Complete each required harvest field with a valid number.</div>'; return;
+  }
+  button.disabled = true;
+  result.innerHTML = '<span class="spinner spinner-dark"></span> Saving…';
+  try {
+    const response = await post('/api/twin/harvest', payload);
+    if (response.error) throw new Error(response.error);
+    result.innerHTML = `<div class="alert alert-success">Saved: ${escapeHtml(response.crop)} yield was ${fmt(response.yield_quintals_per_acre)} quintals/acre; gross revenue ₹${fmt(response.gross_revenue)}.${response.net_revenue == null ? '' : ` Recorded net after entered costs: ₹${fmt(response.net_revenue)}.`}</div>`;
+    for (const id of ['harvestArea','harvestQuantity','harvestSalePrice','harvestTotalCost']) document.getElementById(id).value = '';
+    await loadTwinDashboard();
+  } catch (error) {
+    result.innerHTML = `<div class="alert alert-danger">${escapeHtml(error.message || 'Could not save harvest outcome.')}</div>`;
+  } finally { button.disabled = false; }
+}
+document.getElementById('btnSaveHarvest')?.addEventListener('click', saveHarvestOutcome);
 
 async function loadTwinRecommendation() {
   const el = document.getElementById('twinRecommendResult');
@@ -2516,15 +2971,11 @@ async function loadTwinRecommendation() {
   if (!d) { el.innerHTML = `<div class="alert alert-danger">Failed to load recommendation.</div>`; return; }
   if (d.error) { el.innerHTML = `<div class="alert alert-warning">${escapeHtml(d.error)}</div>`; return; }
   if (d.message) { el.innerHTML = `<div class="alert alert-info">${escapeHtml(d.message)}</div>`; return; }
-  const profitText = d.analysis
-    ? `Illustrative risk-adjusted scenario: <strong>₹${fmt(d.analysis.adjusted_profit)}</strong>`
-    : 'Profit scenario unavailable. Fetch local weather history before requesting a profitability estimate.';
-  el.innerHTML = `
-    <div class="alert alert-success">
-      Recommended crop: <strong style="text-transform:capitalize">${escapeHtml(d.recommended_crop)}</strong> —
-      ${profitText}
-      (based on ${escapeHtml(d.based_on.land)} ac, ₹${fmt(d.based_on.budget)} budget, ${escapeHtml(d.based_on.annual_rainfall_mm)}mm annual rain).
-    </div>`;
+  const rows = d.recommendations || [];
+  if (!rows.length) { el.innerHTML = '<div class="alert alert-info">No crop passed the current season and evidence checks. Save a new soil screen after reviewing the location, planting period and available water.</div>'; return; }
+  el.innerHTML = `<p class="form-hint">Using saved farm location ${escapeHtml(d.farm_twin?.saved_location?.label || d.region.district || d.region.state)}, ${escapeHtml(d.season)} season. The public historical yield evidence is blended with your own harvests only where repeated records match similar saved conditions.</p>
+    <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Crop</th><th>Historical yield kg/ha</th><th>Local vs state yield</th><th>Evidence basis</th><th>Your linked history</th></tr></thead><tbody>${rows.map(row => `<tr><td>${escapeHtml(row.label)}</td><td>${fmt(row.expected_historical_yield_kg_per_ha)} <span class="form-hint">(${fmt(row.historical_yield_range_kg_per_ha[0])}–${fmt(row.historical_yield_range_kg_per_ha[1])})</span></td><td>${row.local_yield_vs_state_index == null ? 'State reference only' : `${row.local_yield_vs_state_index >= 1 ? '+' : ''}${((row.local_yield_vs_state_index-1)*100).toFixed(0)}%`}</td><td>${escapeHtml(row.history.support_level)} · ${row.history.observations} records</td><td>${escapeHtml(row.farmer_history?.note || 'No comparable linked harvests; public evidence only')}</td></tr>`).join('')}</tbody></table></div>
+    <p class="form-hint">${escapeHtml(d.method_note || '')}</p>`;
 }
 
 async function loadSettings() {

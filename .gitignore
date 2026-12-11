@@ -10,6 +10,8 @@ smartfarm.db
 *.db-shm
 *.db-wal
 instance/
+data/raw/
+data/processed/
 *-firebase-adminsdk-*.json
 .vercel/
 .codex-build/

@@ -5,6 +5,7 @@
 # -----------------------------
 
 import requests
+import calendar
 from datetime import datetime, timedelta
 from math import isfinite
 
@@ -82,13 +83,21 @@ def get_climate_normals(lat, lon):
         humidities = daily.get("relative_humidity_2m_mean", [])
         rainfalls  = daily.get("precipitation_sum", [])
 
-        month_data = {m: {"temp": [], "humidity": [], "rainfall": []} for m in range(1, 13)}
+        month_data = {m: {"temp": [], "humidity": [], "rainfall": [], "rainfall_by_year": {}, "rainfall_days_by_year": {}} for m in range(1, 13)}
 
         for i, date_str in enumerate(times):
             month = int(date_str[5:7])
             if temps[i]      is not None: month_data[month]["temp"].append(temps[i])
             if humidities[i] is not None: month_data[month]["humidity"].append(humidities[i])
-            if rainfalls[i]  is not None: month_data[month]["rainfall"].append(rainfalls[i])
+            if rainfalls[i] is not None:
+                month_data[month]["rainfall"].append(rainfalls[i])
+                year = int(date_str[:4])
+                month_data[month]["rainfall_by_year"][year] = (
+                    month_data[month]["rainfall_by_year"].get(year, 0.0) + float(rainfalls[i])
+                )
+                month_data[month]["rainfall_days_by_year"][year] = (
+                    month_data[month]["rainfall_days_by_year"].get(year, 0) + 1
+                )
 
         normals = {}
         month_names = ["Jan","Feb","Mar","Apr","May","Jun",
@@ -96,10 +105,15 @@ def get_climate_normals(lat, lon):
 
         for m in range(1, 13):
             d = month_data[m]
+            monthly_rain_totals = [
+                total for year, total in d["rainfall_by_year"].items()
+                if d["rainfall_days_by_year"].get(year) == calendar.monthrange(year, m)[1]
+            ]
             normals[month_names[m - 1]] = {
                 "avg_temp":     round(sum(d["temp"])     / len(d["temp"]),     1) if d["temp"]     else None,
                 "avg_humidity": round(sum(d["humidity"]) / len(d["humidity"]), 1) if d["humidity"] else None,
                 "avg_rainfall": round(sum(d["rainfall"]) / len(d["rainfall"]), 1) if d["rainfall"] else None,
+                "avg_monthly_rainfall": round(sum(monthly_rain_totals) / len(monthly_rain_totals), 1) if monthly_rain_totals else None,
                 "temp_days": len(d["temp"]),
                 "humidity_days": len(d["humidity"]),
             }

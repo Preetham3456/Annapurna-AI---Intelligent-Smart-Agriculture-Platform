@@ -196,9 +196,17 @@ def init_db():
     )""")
 
     soil_columns = {row["name"] for row in c.execute("PRAGMA table_info(soil_history)")}
-    for col in ("crop_season_rainfall", "temperature", "humidity"):
+    for col, definition in (
+        ("crop_season_rainfall", "REAL"), ("temperature", "REAL"), ("humidity", "REAL"),
+        ("location_label", "TEXT DEFAULT ''"), ("lat", "REAL"), ("lon", "REAL"),
+        ("planting_month", "INTEGER"), ("harvest_month", "INTEGER"),
+        ("water_source", "TEXT"), ("land", "REAL"), ("budget", "REAL"),
+        ("recommendations_json", "TEXT"), ("model_version", "TEXT"),
+        ("npk_units_json", "TEXT"), ("npk_status_json", "TEXT"),
+    ):
         if col not in soil_columns:
-            c.execute(f"ALTER TABLE soil_history ADD COLUMN {col} REAL")
+            c.execute(f"ALTER TABLE soil_history ADD COLUMN {col} {definition}")
+            soil_columns.add(col)
 
     c.execute("""
     CREATE TABLE IF NOT EXISTS weather_history (
@@ -207,6 +215,49 @@ def init_db():
         date             TEXT    DEFAULT (date('now')),
         temp REAL, humidity REAL, rainfall_mm REAL,
         annual_rainfall  REAL, location_label TEXT,
+        FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+    )""")
+
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS harvest_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        recorded_at TEXT DEFAULT (datetime('now')),
+        crop_year INTEGER NOT NULL,
+        crop TEXT NOT NULL,
+        planting_month INTEGER NOT NULL,
+        harvest_month INTEGER NOT NULL,
+        location_label TEXT DEFAULT '',
+        lat REAL,
+        lon REAL,
+        water_source TEXT,
+        area_acres REAL NOT NULL,
+        quantity_quintals REAL NOT NULL,
+        yield_quintals_per_acre REAL NOT NULL,
+        sale_price_per_quintal REAL NOT NULL,
+        gross_revenue REAL NOT NULL,
+        total_cost REAL,
+        net_revenue REAL,
+        soil_scan_id INTEGER,
+        FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY(soil_scan_id) REFERENCES soil_history(id) ON DELETE SET NULL
+    )""")
+
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS price_forecast_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        created_at TEXT DEFAULT (datetime('now')),
+        commodity TEXT NOT NULL,
+        state TEXT NOT NULL,
+        district TEXT NOT NULL,
+        market TEXT NOT NULL,
+        quantity_quintals REAL NOT NULL,
+        observed_from TEXT,
+        observed_through TEXT,
+        observed_months INTEGER,
+        forecast_json TEXT NOT NULL,
+        backtest_json TEXT NOT NULL,
         FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
     )""")
 

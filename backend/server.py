@@ -4,7 +4,8 @@ Run: python server.py
 Then open: http://localhost:5000
 """
 
-import os, json, secrets
+import os, json, secrets, re, smtplib
+from email.message import EmailMessage
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -21,19 +22,20 @@ PUBLIC_DIR = PROJECT_ROOT / "public"
 DATA_DIR = PROJECT_ROOT / "data"
 load_dotenv(PROJECT_ROOT / ".env")
 
-from .profit_finder import analyze_farming, best_crop, cost_data
 from .translations import translations, t
 from .weather_advisor import get_weather_advisory_by_coords, weather_description
 from .database import init_db, get_db
 from .digital_twin import (
-    save_profit_session, save_soil_session,
-    save_weather_session, update_farm_profile, get_twin_summary
+    save_soil_session,
+    save_weather_session, save_harvest_outcome, save_price_forecast,
+    update_farm_profile, get_twin_summary
 )
 from .scheduler import start_scheduler
 from .market_data import fetch_mandi_prices
 from .agmarknet_history import fetch_monthly_segment, resolve_market_ids, MarketHistoryError
 from .price_forecast import evaluate_and_forecast, ForecastUnavailable
-from .model_training import train_crop_classifier
+from .crop_suitability import CropEvidenceUnavailable, load_crop_model, recommend_crops
+from .location_service import reverse_farm_location
 
 # ── Flask app ──────────────────────────────────────────────────────────────────
 app = Flask(__name__, static_folder=None)
@@ -51,6 +53,20 @@ app.config["SESSION_COOKIE_SECURE"] = (
     or bool(os.environ.get("VERCEL"))
 )
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
+
+
+@app.before_request
+def require_login_for_app_features():
+    """Keep the home/auth/bootstrap routes public; require a farmer session for features."""
+    path = request.path
+    if (not path.startswith("/api/")
+            or path in {"/api/translations", "/api/integrations", "/api/contact", "/api/translate"}
+            or path.startswith("/api/auth/")
+            or path.startswith("/api/otp/")):
+        return None
+    if not session.get("user_id"):
+        return jsonify({"error": "Sign in to use Annapurna AI features.", "login_url": "/login"}), 401
+    return None
 
 # ── Register blueprints ────────────────────────────────────────────────────────
 from .chatbot_english import chat_bp
@@ -83,23 +99,6 @@ msp_data = {
 crop_key_map = {
     "rice":"crop_rice","maize":"crop_maize","cotton":"crop_cotton",
     "banana":"crop_banana","coffee":"crop_coffee",
-}
-
-# ── Load dataset & train model ─────────────────────────────────────────────────
-CSV_PATH = DATA_DIR / "Crop_recommendation.csv"
-soil_clf = None    # full-feature classifier for /api/soil-recommend
-try:
-    soil_clf, soil_metrics = train_crop_classifier(CSV_PATH)
-    print(f"Loaded dataset: {soil_metrics['data_rows']} clean rows")
-    print(f"Soil recommender holdout accuracy: {soil_metrics['accuracy']:.2%}")
-except FileNotFoundError:
-    print(f"ERROR: Crop_recommendation.csv not found at {CSV_PATH}")
-    soil_clf, soil_metrics = None, {}
-
-accuracies = {
-    "Holdout accuracy": round(soil_metrics.get("accuracy", 0) * 100, 2),
-    "Balanced accuracy": round(soil_metrics.get("balanced_accuracy", 0) * 100, 2),
-    "Macro F1": round(soil_metrics.get("macro_f1", 0) * 100, 2),
 }
 
 # ── Helper ─────────────────────────────────────────────────────────────────────
@@ -151,8 +150,68 @@ def api_integrations():
             os.environ.get("TURSO_DATABASE_URL", "").strip()
             and os.environ.get("TURSO_AUTH_TOKEN", "").strip()
         ),
+        "contact_email_configured": bool(
+            os.environ.get("CONTACT_RECIPIENT_EMAIL", "").strip()
+            and os.environ.get("SMTP_HOST", "").strip()
+            and os.environ.get("SMTP_USER", "").strip()
+            and os.environ.get("SMTP_PASSWORD", "").strip()
+        ),
         "mandi_source": "AGMARKNET / data.gov.in via free independent mirror",
     })
+
+
+@app.route("/api/contact", methods=["POST"])
+def api_contact():
+    """Deliver the public contact form through configured SMTP without exposing settings."""
+    body = json_body()
+    if str(body.get("website", "")).strip():
+        return jsonify({"message": "Thank you. Your message has been received."}), 200
+    name = str(body.get("name", "")).strip()
+    sender_email = str(body.get("email", "")).strip()
+    mobile = str(body.get("mobile", "")).strip()
+    topic = str(body.get("topic", "")).strip()
+    message = str(body.get("message", "")).strip()
+    topics = {
+        "Crop suitability", "Weather advisory", "Mandi prices", "Farm Twin or account",
+        "Website issue", "Project or academic question", "Other",
+    }
+    if not name or len(name) > 100:
+        return jsonify({"error": "Enter your name (up to 100 characters)."}), 400
+    email_pattern = r"[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}"
+    if len(sender_email) > 254 or not re.fullmatch(email_pattern, sender_email):
+        return jsonify({"error": "Enter a valid email address with a domain such as gmail.com or yahoo.com."}), 400
+    if not re.fullmatch(r"[0-9]{10}", mobile):
+        return jsonify({"error": "Enter a valid 10-digit mobile number without a country code."}), 400
+    if topic not in topics:
+        return jsonify({"error": "Choose a topic from the list."}), 400
+    if not 20 <= len(message) <= 5000:
+        return jsonify({"error": "Message must be between 20 and 5,000 characters."}), 400
+
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_password = os.environ.get("SMTP_PASSWORD", "").strip()
+    recipient = os.environ.get("CONTACT_RECIPIENT_EMAIL", "").strip()
+    if not all((smtp_host, smtp_user, smtp_password, recipient)):
+        return jsonify({"error": "Contact email delivery is not configured yet. Please try again later."}), 503
+
+    email = EmailMessage()
+    email["Subject"] = f"Annapurna AI contact form: {topic}"
+    email["From"] = os.environ.get("CONTACT_FROM_EMAIL", "").strip() or smtp_user
+    email["To"] = recipient
+    email["Reply-To"] = sender_email
+    email.set_content(f"Name: {name}\nReply email: {sender_email}\nMobile number: {mobile}\nTopic: {topic}\n\n{message}")
+    try:
+        port = int(os.environ.get("SMTP_PORT", "587"))
+        with smtplib.SMTP(smtp_host, port, timeout=12) as smtp:
+            smtp.ehlo()
+            smtp.starttls()
+            smtp.ehlo()
+            smtp.login(smtp_user, smtp_password)
+            smtp.send_message(email)
+    except Exception:
+        app.logger.exception("Contact email delivery failed")
+        return jsonify({"error": "We could not send your message right now. Please try again later."}), 503
+    return jsonify({"message": "Thanks for your message. We’ll get in touch within 2 days."}), 200
 
 # ── Address autocomplete ───────────────────────────────────────────────────────
 @app.route("/api/geocode")
@@ -179,7 +238,9 @@ def api_geocode():
             country = str(r.get("country") or "").strip()
             label = ", ".join(part for part in (name, admin, country) if part)
             suggestions.append({"label": label or name or "Unknown", "lat": lat, "lon": lon,
-                                "city": name or label.split(",")[0], "country": country})
+                                "city": name or label.split(",")[0], "country": country,
+                                "state": str(r.get("admin1") or "").strip(),
+                                "district": str(r.get("admin2") or r.get("admin3") or "").strip()})
         return jsonify(suggestions)
     except req.RequestException:
         return jsonify({"error": "Location search is temporarily unavailable. Try again shortly."}), 503
@@ -214,9 +275,31 @@ def api_weather():
 
     result = get_weather_advisory_by_coords(lat, lon, city)
     if result.get("success"):
+        current = result.get("current")
+        normals = result.get("normals")
+        monthly = normals.get("monthly") if isinstance(normals, dict) else None
+        missing = []
+        if not isinstance(current, dict):
+            missing.append("current conditions")
+        if not isinstance(monthly, dict) or not monthly:
+            missing.append("monthly climate normals")
+        if not isinstance(result.get("advisory"), list):
+            missing.append("advisory")
+        if missing:
+            return jsonify({
+                "success": False,
+                "error": "Weather provider response is incomplete: missing " + ", ".join(missing) + ".",
+            }), 502
         result["current"]["weather_desc"] = weather_description(
             result["current"].get("weather_code", 0)
         )
+        region = reverse_farm_location(lat, lon)
+        if region:
+            result["farm_location"] = region
+        result["weather_token"] = URLSafeTimedSerializer(
+            app.secret_key, salt="annapurna-seasonal-weather-v1"
+        ).dumps({"lat": lat, "lon": lon, "monthly": monthly})
+        farm_label = (region or {}).get("label") or city
         # ── Save to digital twin ───────────────────────────────────────────────
         uid = current_user_id()
         if uid and result.get("normals"):
@@ -228,9 +311,9 @@ def api_weather():
                 humidity        = cur.get("humidity"),
                 rainfall_mm     = cur.get("rainfall_mm"),
                 annual_rainfall = ann,
-                location_label  = city,
+                location_label  = farm_label,
             )
-            update_farm_profile(uid, location_label=city, lat=lat, lon=lon)
+            update_farm_profile(uid, location_label=farm_label, lat=lat, lon=lon)
 
     return jsonify(result), (200 if result.get("success") else 503)
 
@@ -320,167 +403,147 @@ def api_mandi_forecast():
         result = evaluate_and_forecast(
             observations, commodity=commodity, market=market, quantity_quintals=quantity,
         )
+        save_price_forecast(
+            current_user_id(), commodity=commodity, state=state, district=district,
+            market=market, quantity_quintals=quantity, history=result["history"],
+            forecast=result["forecast"], backtest=result["backtest"],
+        )
         return jsonify(result)
     except ForecastUnavailable as exc:
         return jsonify({"error": str(exc), "reason": "insufficient_forecast_evidence"}), 422
     except MarketHistoryError as exc:
         return jsonify({"error": str(exc), "reason": "market_history_unavailable"}), 503
 
-# ── Profitability check ────────────────────────────────────────────────────────
-@app.route("/api/profit", methods=["POST"])
-def api_profit():
-    body     = json_body()
-    crop     = body.get("crop", "rice")
-    try:
-        land     = float(body.get("land",1))
-        budget   = float(body.get("budget",50000))
-        rainfall = float(body["rainfall"])
-    except (KeyError, ValueError, TypeError):
-        return jsonify({"error":"Land, budget and fetched local annual rainfall are required numeric values."}),400
-    if not isinstance(crop, str) or crop not in cost_data or not all(np.isfinite(v) for v in (land, budget, rainfall)):
-        return jsonify({"error":"Choose a supported crop and provide finite numeric inputs."}),400
-    if not (0 < land <= 100 and budget > 0 and 0 <= rainfall <= 300):
-        return jsonify({"error":"Land must be 0–100 acres, budget must be positive and scaled annual rainfall must be 0–300."}),400
-    lang     = body.get("lang","English")
-
-    result = analyze_farming(crop, land, budget, rainfall)
-    best_c, best_score = best_crop(land, budget, rainfall)
-    result["best_crop"]       = best_c
-    result["best_crop_label"] = crop_name_for_lang(best_c, lang) if best_c else None
-    result["best_score"]      = best_score
-    result["msp_crop"]        = msp_data.get(crop, {})
-
-    # ── Save to digital twin ───────────────────────────────────────────────────
-    uid = current_user_id()
-    if uid:
-        save_profit_session(uid, crop, land, budget, rainfall, result)
-
-    return jsonify(result)
-
 # ── Model accuracies ───────────────────────────────────────────────────────────
 @app.route("/api/accuracies")
 def api_accuracies():
-    return jsonify(accuracies)
-
-# ── Crop prediction ────────────────────────────────────────────────────────────
-@app.route("/api/predict", methods=["POST"])
-def api_predict():
-    if soil_clf is None:
-        return jsonify({"error": "Soil model not ready (CSV missing)"}), 503
-    body = json_body()
     try:
-        values = {key: float(body[key]) for key in ("N", "P", "K", "ph", "temperature", "humidity", "rainfall")}
-    except (KeyError, ValueError, TypeError):
-        return jsonify({"error": "N, P, K, pH, temperature, humidity and planned-season rainfall are required numeric fields"}), 400
-    candidates = _crop_predictions(values)
-    if not isinstance(candidates, list):
-        return candidates
-    return jsonify({"top3": candidates[:3], "top_crop_raw": candidates[0]["crop"], "model_metrics": _public_model_metrics()})
-
-
-def _public_model_metrics():
-    return {k: v for k, v in soil_metrics.items() if k not in {"confusion_matrix", "classes", "class_support"}}
-
-
-def _crop_predictions(values):
-    ranges = {"N": (0, 140), "P": (5, 145), "K": (5, 205), "ph": (3.5, 9.94),
-              "temperature": (8.8, 43.7), "humidity": (14.3, 100), "rainfall": (20.2, 298.6)}
-    invalid = [name for name, value in values.items() if not np.isfinite(value) or not ranges[name][0] <= value <= ranges[name][1]]
-    if invalid:
-        return jsonify({"error": "Inputs outside training data range: " + ", ".join(invalid), "ranges": ranges}), 400
-    columns = ["N", "P", "K", "ph", "temperature", "humidity", "rainfall"]
-    sample = pd.DataFrame([[values[key] for key in columns]], columns=columns)
-    support_point = soil_clf.annapurna_support_scaler.transform(sample)
-    support_distance = float(soil_clf.annapurna_support_nn.kneighbors(support_point)[0][0, 0])
-    if support_distance > soil_clf.annapurna_support_threshold:
-        return jsonify({
-            "error": "This combination of inputs is unlike the examples represented in the crop benchmark. No crop ranking was returned.",
-            "reason": "outside_benchmark_support",
-        }), 422
-    probs = soil_clf.predict_proba(sample)[0]
-    indices = probs.argsort()[-5:][::-1]
-    return [{"crop": str(soil_clf.classes_[i]), "label": str(soil_clf.classes_[i]),
-             # Random Forest vote shares are not calibrated field probabilities.
-             "model_score": round(float(probs[i]) * 100, 1)} for i in indices]
+        model = load_crop_model()
+        return jsonify({"model_name": model["model_name"], "model_version": model["model_version"],
+                        "evaluation": model["evaluation"], "training_period": model["training_period"],
+                        "reference_period": model["reference_period"],
+                        "supported_states": model["supported_states"],
+                        "supported_crops": [model["crop_profiles"][c]["name"] for c in model["supported_crop_codes"]],
+                        "limitations": model["limitations"]})
+    except CropEvidenceUnavailable as exc:
+        return jsonify({"error": str(exc)}), 503
 
 
 @app.route("/api/model-evaluation")
 def api_model_evaluation():
-    return jsonify(soil_metrics)
+    return api_accuracies()
 
 # ── Soil recommendation — full NPK+ph model (Phase 0.2) ───────────────────────
 @app.route("/api/soil-recommend", methods=["POST"])
 def api_soil_recommend():
-    """
-    Accepts N, P, K, ph and optional temperature/humidity/rainfall.
-    Returns top-5 crops from the full RandomForest classifier trained on
-    Crop_recommendation.csv, plus profitability scores for each.
-    """
-    if soil_clf is None:
-        return jsonify({"error": "Soil model not ready (CSV missing)"}), 503
-
     body = json_body()
-
-    # All model features are explicit: do not fill unmeasured values with arbitrary defaults.
     try:
-        values = {key: float(body[key]) for key in ("N", "P", "K", "ph", "temperature", "humidity", "rainfall")}
+        values = {key: float(body[key]) for key in ("N", "P", "K", "ph")}
     except (KeyError, ValueError, TypeError):
-        return jsonify({"error": "N, P, K, pH, temperature, humidity and planned-season rainfall are required numeric fields"}), 400
-    lang = body.get("lang", "English")
-    recommendations = _crop_predictions(values)
-    if not isinstance(recommendations, list):
-        return recommendations
-    N, P, K, ph = (values[k] for k in ("N", "P", "K", "ph"))
-    temp, humidity, rainfall = (values[k] for k in ("temperature", "humidity", "rainfall"))
+        return jsonify({"error": "Enter measured N, P, K and soil pH values."}), 400
+    location = body.get("location")
+    water_source = body.get("water_source")
+    if water_source not in {"rain-fed", "canal", "borewell", "tank", "other"}:
+        return jsonify({"error": "Choose a valid water source for this farm record."}), 400
+    if not isinstance(location, dict):
+        return jsonify({"error": "Choose a farm location and fetch its weather before requesting crops."}), 400
     try:
-        profit_rainfall = float(body["profit_rainfall"])
-        land = float(body["land"])
-        budget = float(body["budget"])
+        lat, lon = float(location["lat"]), float(location["lon"])
+        planting_month, harvest_month = int(body["planting_month"]), int(body["harvest_month"])
     except (KeyError, ValueError, TypeError):
-        return jsonify({"error": "Fetched annual rainfall, land size and budget are required numeric values."}), 400
-    if not all(np.isfinite(v) for v in (profit_rainfall, land, budget)) or not 0 <= profit_rainfall <= 300:
-        return jsonify({"error": "Annual climate rainfall input must be between 0 and 3000 mm."}), 400
-    if not (0 < land <= 100 and budget > 0):
-        return jsonify({"error": "Land must be 0–100 acres and budget must be positive."}), 400
-    rainfall_units = profit_rainfall
-    land   = float(body.get("land", 1.0))
-    budget = float(body.get("budget", 50000))
+        return jsonify({"error": "Farm coordinates and planting/harvest months are required."}), 400
+    if (not np.isfinite(lat) or not np.isfinite(lon) or not -90 <= lat <= 90 or not -180 <= lon <= 180
+            or not 1 <= planting_month <= 12 or not 1 <= harvest_month <= 12):
+        return jsonify({"error": "Farm coordinates or planting/harvest months are invalid."}), 400
+    try:
+        units = body["npk_units"]
+        statuses = body.get("npk_status", {})
+        if (not isinstance(units, dict) or any(units.get(k) not in {"kg/ha", "mg/kg", "ppm"} for k in ("N", "P", "K"))
+                or not isinstance(statuses, dict)
+                or any(statuses.get(k, "not_reported") not in {"not_reported", "low", "medium", "high"} for k in ("N", "P", "K"))):
+            raise ValueError
+    except (KeyError, ValueError, TypeError):
+        return jsonify({"error": "Choose the reported unit for each N, P and K result. Lab ratings are optional; select them only if printed on your report."}), 400
 
-    from .profit_finder import analyze_farming
-    ranked = []
-    for candidate in recommendations:
-        crop = candidate["crop"]
-        profit_r  = analyze_farming(crop, land, budget, rainfall_units)
-        ranked.append({
-            "crop":            crop,
-            "label":           crop_name_for_lang(crop, lang),
-            "model_score":     candidate["model_score"],
-            "cost":            profit_r["cost"],
-            "revenue":         profit_r["revenue"],
-            "profit":          profit_r["profit"],
-            "adjusted_profit": profit_r["adjusted_profit"],
-            "risk":            profit_r["risk"],
-            "decision":        profit_r["decision"],
-            "affordable":      profit_r["affordable"],
-        })
+    serializer = URLSafeTimedSerializer(app.secret_key, salt="annapurna-seasonal-weather-v1")
+    try:
+        weather = serializer.loads(body.get("weather_token", ""), max_age=86400)
+    except (BadSignature, SignatureExpired, TypeError):
+        return jsonify({"error": "Fetch Weather Advisory for this location again before recommending crops."}), 400
+    if abs(float(weather.get("lat", 999)) - lat) > .01 or abs(float(weather.get("lon", 999)) - lon) > .01:
+        return jsonify({"error": "The saved weather belongs to a different location. Fetch weather for the selected farm."}), 400
+    monthly = weather.get("monthly")
+    if not isinstance(monthly, dict):
+        return jsonify({"error": "The weather snapshot is incomplete. Fetch local weather again."}), 400
 
-    top_crop = ranked[0]["crop"] if ranked else "unknown"
+    months = []
+    cursor = planting_month
+    for _ in range(12):
+        months.append(cursor)
+        if cursor == harvest_month:
+            break
+        cursor = cursor % 12 + 1
+    if months[-1] != harvest_month:
+        return jsonify({"error": "Choose valid planting and harvest months."}), 400
+    month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    climate_rows = [monthly.get(month_names[m - 1]) for m in months]
+    if any(not isinstance(row, dict) for row in climate_rows):
+        return jsonify({"error": "The selected season does not have complete local climate normals."}), 422
+    try:
+        rainfall_values = [float(row["avg_monthly_rainfall"]) for row in climate_rows]
+        temperature_values = [(float(row["avg_temp"]), float(row["temp_days"])) for row in climate_rows]
+        humidity_values = [(float(row["avg_humidity"]), float(row["humidity_days"])) for row in climate_rows]
+        rainfall = sum(rainfall_values)
+        temp = sum(x * w for x, w in temperature_values) / sum(w for _, w in temperature_values)
+        humidity = sum(x * w for x, w in humidity_values) / sum(w for _, w in humidity_values)
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return jsonify({"error": "The selected season does not have complete local climate normals."}), 422
 
-    # Save soil scan to digital twin
+    region = reverse_farm_location(lat, lon)
+    if not region:
+        region = {"state": location.get("state", ""), "district": location.get("district", ""),
+                  "country": location.get("country", "India"), "label": str(location.get("label", ""))}
+    state_name, district_name = str(region.get("state", "")).strip(), str(region.get("district", "")).strip()
+    if not state_name:
+        return jsonify({"error": "Could not verify the farm state from its coordinates. Search and select the farm location again."}), 422
+    location_label = str(region.get("label") or location.get("label", "")).strip()[:180]
+    values.update({"temperature": temp, "humidity": humidity, "rainfall": rainfall,
+                   "lat": lat, "lon": lon})
+    units_json = json.dumps(units, sort_keys=True)
+    statuses_json = json.dumps({key: statuses.get(key, "not_reported") for key in ("N", "P", "K")}, sort_keys=True)
+    values["npk_units_json"] = units_json
+    summary = get_twin_summary(current_user_id())
+    try:
+        result = recommend_crops(
+            state=state_name, district=district_name, inputs=values,
+            planting_month=planting_month, harvest_month=harvest_month,
+            water_source=water_source,
+            harvest_history=summary.get("harvest_history", []),
+            soil_history=summary.get("soil_history", []),
+        )
+    except CropEvidenceUnavailable as exc:
+        return jsonify({"error": str(exc), "reason": "insufficient_crop_evidence"}), 422
+
     uid = current_user_id()
     if uid:
-        save_soil_session(uid, N=N, P=P, K=K, ph=ph,
-                          crop_season_rainfall=rainfall, temperature=temp, humidity=humidity,
-                          recommended_crop=ranked[0]["crop"] if ranked else top_crop)
-
-    return jsonify({
-        "recommendations": ranked,
-        "top_crop":         top_crop,
-        "model_metrics":    _public_model_metrics(),
-        "inputs":           {"N": N, "P": P, "K": K, "ph": ph,
-                              "temperature": temp, "humidity": humidity,
-                              "rainfall": rainfall},
-    })
+        top = result["recommendations"][0]["crop"] if result["recommendations"] else None
+        save_soil_session(
+            uid, N=values["N"], P=values["P"], K=values["K"], ph=values["ph"],
+            crop_season_rainfall=rainfall, temperature=temp, humidity=humidity,
+            location_label=location_label, lat=lat, lon=lon,
+            planting_month=planting_month, harvest_month=harvest_month,
+            water_source=water_source, recommendations_json=json.dumps(result["recommendations"], ensure_ascii=False),
+            model_version=result["model"]["version"], recommended_crop=top,
+            npk_units_json=units_json, npk_status_json=statuses_json,
+        )
+        update_farm_profile(uid, location_label=location_label, lat=lat, lon=lon)
+    result["inputs_used"].update({"N": values["N"], "P": values["P"], "K": values["K"],
+                                  "npk_units": units, "npk_lab_status": statuses,
+                                  "pH": values["ph"], "seasonal_temperature_c": temp,
+                                  "seasonal_humidity_percent": humidity,
+                                  "planned_season_rainfall_mm": rainfall,
+                                  "planting_month": planting_month, "harvest_month": harvest_month})
+    return jsonify(result)
 
 # ── Digital Twin dashboard data ────────────────────────────────────────────────
 @app.route("/api/twin")
@@ -490,62 +553,113 @@ def api_twin():
         return jsonify({"error": "Not logged in"}), 401
     return jsonify(get_twin_summary(uid))
 
+
+@app.route("/api/twin/harvest", methods=["POST"])
+def api_twin_harvest():
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Sign in to save a harvest record."}), 401
+    body = json_body()
+    crop = body.get("crop")
+    try:
+        crop_year = int(body["crop_year"])
+        planting_month = int(body["planting_month"])
+        harvest_month = int(body["harvest_month"])
+        water_source = body["water_source"]
+        area = float(body["area_acres"])
+        quantity = float(body["quantity_quintals"])
+        sale_price = float(body["sale_price_per_quintal"])
+        total_cost = None if body.get("total_cost") in (None, "") else float(body["total_cost"])
+        soil_scan_id = None if body.get("soil_scan_id") in (None, "") else int(body["soil_scan_id"])
+    except (KeyError, ValueError, TypeError):
+        return jsonify({"error": "Enter crop year, planting and harvest months, area, harvested quantity, and actual sale price."}), 400
+    if (not isinstance(crop, str) or not re.fullmatch(r"[\w\s()./'-]{1,80}", crop.strip(), re.UNICODE)
+            or not 2000 <= crop_year <= datetime.now().year
+            or not 1 <= planting_month <= 12 or not 1 <= harvest_month <= 12
+            or water_source not in {"rain-fed", "canal", "borewell", "tank", "other"}
+            or not all(np.isfinite(v) for v in (area, quantity, sale_price))
+            or not 0 < area <= 10000 or quantity < 0 or sale_price < 0
+            or (total_cost is not None and (not np.isfinite(total_cost) or total_cost < 0))):
+        return jsonify({"error": "Harvest details are outside the supported ranges."}), 400
+
+    summary = get_twin_summary(uid)
+    profile = summary.get("profile", {})
+    latest_soil = next(iter(summary.get("soil_history", [])), {})
+    if soil_scan_id is not None:
+        conn = get_db()
+        owned_scan = conn.execute(
+            "SELECT id, location_label, lat, lon FROM soil_history WHERE id=? AND user_id=?", (soil_scan_id, uid)
+        ).fetchone()
+        conn.close()
+        if not owned_scan:
+            return jsonify({"error": "Choose one of your own saved soil recommendations."}), 400
+        linked_scan_id = soil_scan_id
+        linked_scan = dict(owned_scan)
+    else:
+        linked_scan_id = None
+        linked_scan = {}
+
+    gross_revenue = quantity * sale_price
+    save_harvest_outcome(uid,
+        crop_year=crop_year, crop=crop.strip(), planting_month=planting_month,
+        harvest_month=harvest_month,
+        location_label=linked_scan.get("location_label") or profile.get("location_label") or latest_soil.get("location_label") or "",
+        lat=linked_scan.get("lat") if linked_scan.get("lat") is not None else (profile.get("lat") if profile.get("lat") is not None else latest_soil.get("lat")),
+        lon=linked_scan.get("lon") if linked_scan.get("lon") is not None else (profile.get("lon") if profile.get("lon") is not None else latest_soil.get("lon")),
+        water_source=water_source, area_acres=area,
+        quantity_quintals=quantity,
+        yield_quintals_per_acre=quantity / area,
+        sale_price_per_quintal=sale_price, gross_revenue=gross_revenue,
+        total_cost=total_cost, net_revenue=gross_revenue - total_cost if total_cost is not None else None,
+        soil_scan_id=linked_scan_id,
+    )
+    return jsonify({
+        "success": True, "crop": crop.strip(),
+        "yield_quintals_per_acre": round(quantity / area, 2),
+        "gross_revenue": round(gross_revenue, 2),
+        "net_revenue": round(gross_revenue - total_cost, 2) if total_cost is not None else None,
+    })
+
 # ── Personalised crop recommendation (from twin history) ──────────────────────
 @app.route("/api/twin/recommend")
 def api_twin_recommend():
-    """
-    Returns the top recommended crop for the logged-in farmer based on their
-    stored soil averages + typical rainfall, without needing them to fill any form.
-    """
     uid = current_user_id()
     if not uid:
         return jsonify({"error": "Not logged in"}), 401
-
     summary = get_twin_summary(uid)
-    soil_h  = summary.get("soil_history", [])
-    weather_h = summary.get("weather_history", [])
-
-    if not soil_h and not weather_h:
-        return jsonify({"message": "No history yet — use the soil and weather sections first!"})
-
-    # A personalized prediction is only available when all measured model inputs
-    # were saved together. Older rows intentionally do not get guessed defaults.
-    complete_rows = [r for r in soil_h if all(
-        r.get(key) is not None for key in
-        ("N", "P", "K", "ph", "crop_season_rainfall", "temperature", "humidity")
+    complete_rows = [row for row in summary.get("soil_history", []) if all(
+        row.get(key) is not None for key in
+        ("N", "P", "K", "ph", "crop_season_rainfall", "temperature", "humidity",
+         "planting_month", "harvest_month", "water_source")
     )]
     if not complete_rows:
-        return jsonify({
-            "message": "Your saved scans predate planned-season rainfall tracking. Run a new soil recommendation with local weather to enable a reliable farm twin recommendation."
-        })
-
+        return jsonify({"message": "Save a crop recommendation with measured soil, weather, season, water source and NPK units to start your Farm Twin."}), 422
     latest = complete_rows[0]
-    values = {key: float(latest[key]) for key in
-              ("N", "P", "K", "ph", "temperature", "humidity")}
-    values["rainfall"] = float(latest["crop_season_rainfall"])
-    candidates = _crop_predictions(values)
-    if not isinstance(candidates, list):
-        return candidates
-    best = candidates[0]
-
-    profile = summary.get("profile", {})
-    land = float(profile.get("land_size") or 1)
-    budgets = [r["budget"] for r in summary.get("profit_history", []) if r.get("budget")]
-    budget = float(sum(budgets) / len(budgets)) if budgets else 50000.0
-    annual_values = [r["annual_rainfall"] for r in weather_h if r.get("annual_rainfall") is not None]
-    annual_rainfall = float(sum(annual_values) / len(annual_values)) if annual_values else None
-    analysis = analyze_farming(best["crop"], land, budget, annual_rainfall / 10) if annual_rainfall is not None else None
-
-    return jsonify({
-        "recommended_crop": best["crop"],
-        "model_score":      best["model_score"],
-        "analysis":          analysis,
-        "based_on": {
-            **values,
-            "annual_rainfall_mm": annual_rainfall,
-            "land": land, "budget": budget,
-        },
-    })
+    try:
+        units = json.loads(latest.get("npk_units_json") or "{}")
+        statuses = json.loads(latest.get("npk_status_json") or "{}")
+        values_npk_units = json.dumps(units, sort_keys=True)
+        location = reverse_farm_location(float(latest["lat"]), float(latest["lon"]))
+        if not location:
+            raise CropEvidenceUnavailable("Could not verify the saved farm location. Refresh its weather and save a new crop screen.")
+        result = recommend_crops(
+            state=location.get("state", ""), district=location.get("district", ""),
+            inputs={"N": float(latest["N"]), "P": float(latest["P"]), "K": float(latest["K"]),
+                    "ph": float(latest["ph"]), "temperature": float(latest["temperature"]),
+                    "humidity": float(latest["humidity"]), "rainfall": float(latest["crop_season_rainfall"]),
+                    "npk_units_json": values_npk_units,
+                    "lat": float(latest["lat"]), "lon": float(latest["lon"])},
+            planting_month=int(latest["planting_month"]), harvest_month=int(latest["harvest_month"]),
+            water_source=latest["water_source"], harvest_history=summary.get("harvest_history", []),
+            soil_history=summary.get("soil_history", []),
+        )
+    except (CropEvidenceUnavailable, ValueError, TypeError, json.JSONDecodeError) as exc:
+        return jsonify({"error": str(exc), "reason": "farm_twin_recommendation_unavailable"}), 422
+    result["farm_twin"] = {"using_saved_soil_scan_id": latest.get("id"),
+                           "saved_location": location,
+                           "npk_units": units, "npk_lab_status": statuses,
+                           "harvest_records_available": len(summary.get("harvest_history", []))}
+    return jsonify(result)
 
 # ══════════════════════════════════════════════════════════════════════════════
 if __name__ == "__main__":

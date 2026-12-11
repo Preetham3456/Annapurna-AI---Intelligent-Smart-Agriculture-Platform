@@ -25,20 +25,6 @@ translations = {
         "humidity":             "Humidity",
         "rainfall":             "Rainfall",
 
-        # Profitability
-        "profit_header":        "Profitability Scenario",
-        "land_input":           "Land size (acres)",
-        "budget_input":         "Your budget (₹)",
-        "crop_select":          "Select crop for analysis",
-        "check_btn":            "Check Profitability",
-        "total_cost":           "Total Cost",
-        "expected_yield":       "Expected Yield",
-        "revenue":              "Revenue",
-        "profit":               "Profit",
-        "risk_level":           "Risk Level",
-        "worst_case":           "Worst Case Profit",
-        "best_crop_msg":        "Most profitable crop",
-
         # Model
         "model_header":         "Model Evaluation",
         "model_accuracy":       "model accuracy",

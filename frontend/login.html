@@ -9,17 +9,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --soil:    #2C1A0E;
-    --bark:    #4A2E1A;
-    --clay:    #7B4F2E;
-    --sand:    #C8A882;
-    --straw:   #E8D5B0;
-    --cream:   #F7F0E3;
-    --leaf:    #3A6B35;
-    --moss:    #2D5A3D;
+    --soil:    #20372B;
+    --bark:    #385747;
+    --clay:    #718176;
+    --sand:    #D0BD8D;
+    --straw:   #E8EEE6;
+    --cream:   #F6F8F3;
+    --leaf:    #34774B;
+    --moss:    #285F3C;
     --card:    #FFFFFF;
-    --border:  #E2D5C0;
-    --muted:   #7B5E47;
+    --border:  #D7E1D7;
+    --muted:   #718176;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,7 +42,7 @@
     justify-content: center;
     align-items: center;
     padding: 3rem 2.5rem;
-    background: linear-gradient(155deg, var(--soil) 0%, var(--bark) 100%);
+    background: #20343D;
     color: var(--cream);
   }
 
@@ -118,7 +118,7 @@
     padding: 2.25rem;
     width: 100%;
     max-width: 640px;
-    box-shadow: 0 6px 24px rgba(44,26,14,.09);
+    box-shadow: 0 8px 28px rgba(32,52,61,.08);
   }
 
   .tab-row {
@@ -273,8 +273,9 @@
   .checkbox-label input[type="checkbox"] { width: auto; accent-color: var(--leaf); }
 
   .otp-toggle-link {
-    display: block; text-align: center; margin-top: .95rem;
-    font-size: .84rem; color: var(--leaf); cursor: pointer; font-weight: 500;
+    display: block; width: 100%; border: 0; padding: 0; background: none;
+    text-align: center; margin-top: .95rem;
+    font: inherit; font-size: .84rem; color: var(--leaf); cursor: pointer; font-weight: 500;
   }
   .otp-toggle-link:hover { text-decoration: underline; }
 
@@ -310,6 +311,10 @@
   .signup-right {
     display: flex; flex-direction: column; gap: .7rem;
   }
+  .signup-grid.no-phone-otp { grid-template-columns: minmax(0, 1fr); }
+  .signup-grid.no-phone-otp .signup-left { border-right: 0; padding-right: 0; }
+  .phone-otp-note { margin: -.35rem 0 1rem; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+  [hidden] { display: none !important; }
   .otp-section-label {
     font-size: .75rem; font-weight: 600; text-transform: uppercase;
     letter-spacing: .05em; color: var(--muted);
@@ -329,30 +334,113 @@
     .signup-grid { grid-template-columns: 1fr; }
     .signup-left { border-right: none; border-bottom: 1.5px solid var(--border); padding-right: 0; padding-bottom: 1.1rem; }
   }
+  body { background: #F6F8F3; }
+  :focus-visible { outline: 3px solid #D5AF60; outline-offset: 3px; }
+  .left-panel { background: #1C382A; }
+  .feature-pill { border-color: rgba(232,238,230,.2); border-radius: 10px; }
+  .right-panel { background: #F6F8F3; }
+  .auth-card { border-radius: 14px; }
+  .tab-row { background: #EEF2EF; }
+  .form-group input:focus, .otp-input:focus { box-shadow: 0 0 0 3px rgba(52,119,75,.14); }
+  .submit-btn { background: var(--leaf); }
+  .submit-btn:hover:not(:disabled) { background: #285F3C; }
+  .otp-btn { border-color: var(--leaf); background: rgba(52,119,75,.06); }
+  .otp-btn:hover { background: rgba(52,119,75,.12); }
+  .status-msg.error { background: #FBEEEC; border-color: #E9C7C2; color: #8A3730; }
+  .status-msg.success, .verified-badge { background: #E8F4EE; border-color: #B8D9CA; color: #1D5D49; }
+  .signin-otp-panel { border-color: var(--border); background: #F4F6F3; }
+  .otp-step { background: #EEF2EF; }
+
+  body { display: block; background: var(--cream); }
+  .login-layout { display: grid; grid-template-columns: minmax(360px, .88fr) minmax(520px, 1.12fr); min-height: calc(100vh - 210px); }
+  .left-panel { min-width: 0; padding: clamp(2.5rem, 5vw, 5rem); background: linear-gradient(145deg, #142A20 0%, #1C382A 72%, #315944 100%); }
+  .brand-intro { align-items: center; gap: 1rem; margin-bottom: 2.5rem; }
+  .topbar-logo { width: clamp(110px, 14vw, 185px); height: auto; margin-bottom: 0; object-fit: contain; border-radius: 0; background: transparent; }
+  .brand-intro-text { min-width: 0; }
+  .brand-intro-text h1 { font-size: clamp(1.35rem, 2vw, 1.7rem); letter-spacing: -.03em; }
+  .brand-intro-text p { max-width: 340px; }
+  .features { gap: .8rem; }
+  .feature-pill { padding: 1rem 1.1rem; background: rgba(255,255,255,.055); border-color: rgba(232,238,230,.14); border-radius: 11px; }
+  .feature-pill span { line-height: 1.55; }
+  .right-panel { min-width: 0; padding: clamp(1.5rem, 4vw, 4rem); }
+  .auth-card { max-width: 720px; padding: clamp(1.35rem, 3vw, 2.5rem); border-color: #D7E1D7; border-radius: 16px; box-shadow: 0 18px 48px rgba(32,55,43,.09); }
+  .auth-intro { margin-bottom: 1.45rem; }
+  .auth-eyebrow { color: var(--leaf); font-size: .73rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .auth-intro h2 { margin-top: .4rem; color: var(--soil); font-size: clamp(1.45rem, 2.2vw, 1.85rem); line-height: 1.2; letter-spacing: -.035em; }
+  .auth-intro p { margin-top: .45rem; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+  .tab-row { margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { color: #50635D; }
+  .otp-input-label { display:block; margin:0 0 .35rem; color:#50635D; font-size:.78rem; font-weight:600; letter-spacing:.03em; text-transform:uppercase; }
+  .form-group input, .otp-input { min-height: 44px; font-family: inherit; }
+  .submit-btn, .otp-btn, .guest-btn { min-height: 44px; font-family: inherit; }
+  .submit-btn:hover:not(:disabled) { background: #285F3C; }
+  .signup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+  .signup-left { min-width: 0; }
+  .signup-right { min-width: 0; }
+  .otp-toggle-link { line-height: 1.5; }
+  .divider { margin: 1.2rem 0; }
+  .login-footer { background: #14251F; color: #E6ECE8; border-top: 1px solid rgba(255,255,255,.08); }
+  .login-footer-inner { max-width: 1440px; margin: 0 auto; padding: 2rem clamp(1.25rem, 5vw, 4rem) 1rem; }
+  .login-footer-grid { display:grid; grid-template-columns:minmax(220px,1.4fr) minmax(150px,.8fr) minmax(180px,.9fr); gap:clamp(1.5rem,6vw,6rem); }
+  .login-footer-brand img { display:block; width:min(100%,250px); height:auto; max-height:82px; object-fit:contain; background:transparent; border:0; border-radius:0; padding:0; }
+  .login-footer-brand p { max-width:330px; margin:.8rem 0 0; color:#B5C1BB; font-size:.85rem; line-height:1.65; }
+  .login-footer-title { margin:0 0 .85rem; color:#9DAAA3; font-size:.72rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+  .login-footer-links { display:grid; justify-items:start; gap:.65rem; }
+  .login-footer-links a, .login-footer-links button { border:0; padding:0; background:none; color:#E6ECE8; font:inherit; font-size:.88rem; text-decoration:none; cursor:pointer; }
+  .login-footer-links a:hover, .login-footer-links button:hover { color:#C7B58C; text-decoration:underline; text-underline-offset:3px; }
+  .login-footer-bottom { display:flex; justify-content:space-between; gap:1rem; margin-top:1.5rem; padding-top:.85rem; border-top:1px solid rgba(255,255,255,.12); color:#9DAAA3; font-size:.78rem; }
+  @media (max-width:1024px) {
+    .login-layout { grid-template-columns:1fr; }
+    .left-panel { padding:2rem clamp(1.25rem,5vw,3.5rem); }
+    .brand-intro { max-width:720px; margin:0 auto 1.35rem; }
+    .features { max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .right-panel { padding:1.75rem 1rem 2.5rem; }
+  }
+  @media (max-width:700px) {
+    .features { grid-template-columns:1fr; }
+    .feature-pill:nth-child(n+3) { display:none; }
+    .signup-grid { grid-template-columns:1fr; }
+    .signup-left { border-right:0; border-bottom:1px solid var(--border); padding:0 0 1rem; }
+    .signup-right { padding-top:.15rem; }
+    .login-footer-grid { grid-template-columns:1fr 1fr; gap:1.5rem 1rem; }
+    .login-footer-brand { grid-column:1/-1; }
+    .login-footer-bottom { flex-direction:column; }
+  }
+  @media (max-width:420px) {
+    .brand-intro { align-items:flex-start; }
+    .topbar-logo { width:min(34vw,118px); height:auto; }
+    .brand-intro-text h1 { font-size:1.18rem; }
+    .brand-intro-text p { font-size:.76rem; }
+    .auth-card { padding:1.15rem; }
+    .login-footer-grid { grid-template-columns:1fr; }
+    .login-footer-brand { grid-column:auto; }
+  }
 </style>
 </head>
 <body>
 
+<main class="login-layout">
 <div class="left-panel">
   <div class="brand-intro">
     <img src="/static/Logo.png" alt="Annapurna AI Logo" class="topbar-logo">
     <div class="brand-intro-text">
       <h1>Annapurna AI</h1>
-      <p>Smart farming advisory, live weather normals, and crop profitability tracking.</p>
+      <p>Season-aware crop evidence, local weather, mandi prices, and your farm history.</p>
     </div>
   </div>
   <div class="features">
     <div class="feature-pill">
       <strong>Digital Farm Twin</strong>
-      <span>Retains your farm location, soil scans, and profit history across sessions</span>
+      <span>Keeps your location, soil reports, market projections, and reported harvests together</span>
     </div>
     <div class="feature-pill">
       <strong>Live Weather Advisory</strong>
-      <span>10-year Open-Meteo climate normals for your exact coordinates</span>
+      <span>Current conditions and historical seasonal normals for your selected coordinates</span>
     </div>
     <div class="feature-pill">
-      <strong>Profitability &amp; Soil ML</strong>
-      <span>Climate-adjusted returns for illustrative crop scenarios and soil-based recommendations</span>
+      <strong>Crop Evidence Screen</strong>
+      <span>Uses pH, season climate, water access, and South India yield history. NPK is saved with lab units, not used as a model effect.</span>
     </div>
     <div class="feature-pill">
       <strong>Rukmini in Your Language</strong>
@@ -363,6 +451,11 @@
 
 <div class="right-panel">
   <div class="auth-card">
+    <div class="auth-intro">
+      <span class="auth-eyebrow">Your farm workspace</span>
+      <h2>Welcome to Annapurna AI</h2>
+      <p>Sign in to continue, or create an account to save your farm records and recommendations.</p>
+    </div>
     <div class="tab-row">
       <button class="tab-btn active" id="tab-login" onclick="showTab('login')" type="button">Sign In</button>
       <button class="tab-btn" id="tab-register" onclick="showTab('register')" type="button">Create Account</button>
@@ -371,11 +464,11 @@
     <!-- SIGN IN -->
     <div class="form-section active" id="section-login">
       <div class="form-group">
-        <label>Email</label>
+        <label for="login-email">Email</label>
         <input type="email" id="login-email" placeholder="Enter your Email ID" autocomplete="email">
       </div>
       <div class="form-group">
-        <label>Password</label>
+        <label for="login-password">Password</label>
         <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password"
                onkeydown="if(event.key==='Enter') doLogin()">
       </div>
@@ -388,14 +481,14 @@
       </button>
       <div class="status-msg" id="login-msg"></div>
 
-      <span class="otp-toggle-link" onclick="toggleSigninOTP()">Forgot password? Login with Telegram OTP instead</span>
+      <button type="button" class="otp-toggle-link" id="signinOtpToggle" onclick="toggleSigninOTP()" hidden>Forgot password? Login with Telegram OTP instead</button>
 
       <div class="signin-otp-panel" id="signin-otp-panel">
         <p class="panel-title">Login with Phone OTP</p>
 
         <div id="login-otp-step1">
           <div class="form-group">
-            <label>Mobile Number</label>
+            <label for="login-phone">Mobile Number</label>
             <input type="tel" id="login-phone" placeholder="Enter your Mobile Number" maxlength="14">
           </div>
           <button type="button" class="otp-btn" onclick="sendSigninOTP()">Send OTP via Telegram</button>
@@ -404,7 +497,7 @@
         <div id="login-otp-step2" style="display:none;">
           <a id="login-tg-link" href="#" target="_blank" class="tg-open-btn">Open Telegram to Get OTP</a>
           <div class="form-group" style="margin-bottom:.5rem;">
-            <label>Enter OTP</label>
+            <label for="login-otp">Enter OTP</label>
             <input type="text" id="login-otp" placeholder="6-digit OTP" maxlength="6" inputmode="numeric"
                    onkeydown="if(event.key==='Enter') verifySigninOTP()">
           </div>
@@ -414,11 +507,11 @@
         <div id="login-otp-step3" style="display:none;">
           <p style="font-size:.83rem;color:var(--leaf);margin-bottom:.75rem;font-weight:600;">Verified. Set your new password below.</p>
           <div class="form-group">
-            <label>New Password (min 6 chars)</label>
+            <label for="login-new-password">New Password (min 6 chars)</label>
             <input type="password" id="login-new-password" placeholder="Create a new password" autocomplete="new-password">
           </div>
           <div class="form-group">
-            <label>Confirm Password</label>
+            <label for="login-confirm-password">Confirm Password</label>
             <input type="password" id="login-confirm-password" placeholder="Repeat your password" autocomplete="new-password"
                    onkeydown="if(event.key==='Enter') doResetPassword()">
           </div>
@@ -434,21 +527,22 @@
       <div class="signup-grid">
         <div class="signup-left">
           <div class="form-group">
-            <label>Your Name</label>
+            <label for="reg-name">Your Name</label>
             <input type="text" id="reg-name" placeholder="Ravi Kumar" autocomplete="name">
           </div>
           <div class="form-group">
-            <label>Email</label>
+            <label for="reg-email">Email</label>
             <input type="email" id="reg-email" placeholder="Enter your Email ID" autocomplete="email">
           </div>
           <div class="form-group">
-            <label>Password (min 6 chars)</label>
+            <label for="reg-password">Password (min 6 chars)</label>
             <input type="password" id="reg-password" placeholder="Create a password" autocomplete="new-password">
           </div>
-          <div class="form-group">
-            <label>Mobile Number (optional)</label>
+          <div class="form-group" id="regPhoneGroup">
+            <label for="reg-phone">Mobile Number (optional)</label>
             <input type="tel" id="reg-phone" name="phone" placeholder="Enter your Mobile Number" maxlength="14">
           </div>
+          <p class="phone-otp-note" id="phoneOtpAvailabilityNote" hidden>Phone verification is unavailable because Telegram OTP is not configured. You can create an account with email and password and leave your phone number blank.</p>
 
           <button class="submit-btn" id="reg-btn" onclick="doRegister()" type="button">
             <div class="btn-inner">
@@ -461,7 +555,7 @@
           <div class="status-msg" id="reg-msg"></div>
         </div>
 
-        <div class="signup-right">
+        <div class="signup-right" id="signupOtpSection" hidden>
           <p class="otp-section-label">Verify Mobile</p>
           <div id="signup-otp-step1">
             <p class="otp-step" style="margin-bottom:.6rem;">Phone verification is only needed if you add a mobile number. Telegram OTP requires the project bot to be configured and running.</p>
@@ -469,6 +563,7 @@
           </div>
           <div id="signup-otp-step2" style="display:none;">
             <a id="signup-tg-link" href="#" target="_blank" class="tg-open-btn">Open Telegram to Get OTP</a>
+            <label class="otp-input-label" for="otp">Enter 6-digit OTP</label>
             <input type="text" id="otp" class="otp-input" placeholder="Enter 6-digit OTP" maxlength="6" inputmode="numeric"
                    onkeydown="if(event.key==='Enter') verifySignupOTP()">
             <button type="button" class="submit-btn" onclick="verifySignupOTP()" style="margin-top:.5rem;">Verify Mobile Number</button>
@@ -482,6 +577,27 @@
     <button class="guest-btn" onclick="window.location.href='/'" type="button">Browse as Guest (no personalisation)</button>
   </div>
 </div>
+</main>
+
+<footer class="login-footer">
+  <div class="login-footer-inner">
+    <div class="login-footer-grid">
+      <div class="login-footer-brand">
+        <img src="/static/Logo.png" alt="Annapurna AI">
+        <p>Season-aware crop evidence, local weather, mandi information, and a history that stays with your farm.</p>
+      </div>
+      <div>
+        <h2 class="login-footer-title">Explore</h2>
+        <div class="login-footer-links"><a href="/">Project home</a></div>
+      </div>
+      <div>
+        <h2 class="login-footer-title">Account</h2>
+        <div class="login-footer-links"><button type="button" onclick="showTab('login')">Sign in</button><button type="button" onclick="showTab('register')">Create an account</button></div>
+      </div>
+    </div>
+    <div class="login-footer-bottom"><span>© 2026 Annapurna AI. All rights reserved.</span><span>Use local conditions and qualified agricultural guidance for final decisions.</span></div>
+  </div>
+</footer>
 
 <script>
 let otpVerified = false;
@@ -493,6 +609,30 @@ function showTab(tab) {
   document.getElementById('section-' + tab).classList.add('active');
 }
 
+async function configurePhoneOTP() {
+  const otpToggle = document.getElementById('signinOtpToggle');
+  const phoneGroup = document.getElementById('regPhoneGroup');
+  const otpSection = document.getElementById('signupOtpSection');
+  const note = document.getElementById('phoneOtpAvailabilityNote');
+  const grid = document.querySelector('.signup-grid');
+  let available = false;
+  try {
+    const response = await fetch('/api/integrations');
+    if (response.ok) {
+      const integrations = await response.json();
+      available = integrations.telegram_configured === true;
+    }
+  } catch {}
+
+  otpToggle.hidden = !available;
+  phoneGroup.hidden = !available;
+  otpSection.hidden = !available;
+  note.hidden = available;
+  grid.classList.toggle('no-phone-otp', !available);
+}
+
+configurePhoneOTP();
+
 function showMsg(id, text, type) {
   const el = document.getElementById(id);
   el.textContent = text;
@@ -500,10 +640,22 @@ function showMsg(id, text, type) {
   el.style.display = 'block';
 }
 
+function redirectAfterAuth() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  let safeNext = '/';
+  if (next) {
+    try {
+      const target = new URL(next, window.location.origin);
+      if (target.origin === window.location.origin) safeNext = target.href;
+    } catch {}
+  }
+  window.location.assign(safeNext);
+}
+
 (async () => {
   try {
     const d = await (await fetch('/api/auth/me')).json();
-    if (d.user) window.location.href = '/';
+    if (d.user) redirectAfterAuth();
   } catch {}
 })();
 
@@ -527,7 +679,7 @@ async function doLogin() {
     if (!r.ok) showMsg('login-msg', d.error || 'Login failed.', 'error');
     else {
       showMsg('login-msg', `Welcome back, ${d.user.name}.`, 'success');
-      setTimeout(() => window.location.href = '/', 600);
+      setTimeout(redirectAfterAuth, 600);
     }
   } catch { showMsg('login-msg', 'Network error. Is the server running?', 'error'); }
   finally { btn.disabled = false; spin.style.display = 'none'; txt.textContent = 'Sign In'; }
@@ -585,7 +737,7 @@ async function doResetPassword() {
     const d = await r.json();
     if (!r.ok) { showMsg('login-otp-msg', d.error || 'Failed to save password.', 'error'); return; }
     showMsg('login-otp-msg', `Welcome, ${d.user.name}.`, 'success');
-    setTimeout(() => window.location.href = '/', 600);
+    setTimeout(redirectAfterAuth, 600);
   } catch { showMsg('login-otp-msg', 'Network error.', 'error'); }
 }
 
@@ -653,7 +805,7 @@ async function doRegister() {
       btn.disabled = false; spin.style.display = 'none'; txt.textContent = 'Create My Farm Profile';
     } else {
       showMsg('reg-msg', `Farm profile created for ${d.user.name}. Redirecting...`, 'success');
-      setTimeout(() => window.location.href = '/', 700);
+      setTimeout(redirectAfterAuth, 700);
     }
   } catch {
     showMsg('reg-msg', 'Network error.', 'error');

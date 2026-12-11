@@ -1,11 +1,5 @@
-# Crop recommendation dataset
+# Retired crop-label benchmark
 
-- File: `Crop_recommendation.csv`
-- Source reported by the project owner: Kaggle, Atharva Ingle's “Crop Recommendation Dataset” / “What crop to grow?”
-- Kaggle source page: https://www.kaggle.com/atharvaingle/crop-recommendation-dataset
-- The exact download/version was not recorded when the CSV was obtained; this is the most likely matching source, not a verified download receipt.
-- Observed shape: 2,200 rows and 8 columns: N, P, K, temperature, humidity, pH, rainfall and label.
-- Observed labels: 22 crop classes, 100 rows per class.
-- Feature ranges and units follow the dataset schema: soil N/P/K in kg/ha, temperature in °C, humidity in %, pH, rainfall in mm; label is a crop name.
-- Audit of this local copy: no missing cells and no exact duplicate rows. Training still coerces numeric columns, drops rows with missing/invalid required values and removes duplicate records so later dataset versions are handled safely.
-- The dataset is a balanced recommendation benchmark. It does not include source location, date, farm outcomes or field trials, and should not be presented as representative of all Indian farms.
+The former `Crop_recommendation.csv` Kaggle file has been removed from the serving project. The owner reported Kaggle as its source, but the exact download/version was not recorded. The old local copy had 2,200 rows, eight columns (N, P, K, temperature, humidity, pH, rainfall and crop label), and 22 balanced labels.
+
+It had no location, crop season, water access, farm outcome or yield target. Its random-split classification accuracy only measured agreement with that CSV and could not establish field-level Indian crop suitability. The app no longer uses the file, its model code, or its accuracy score. It was replaced by the APY historical yield reference and transparent agronomy screen described in [`docs/CROP_MODEL_ROADMAP.md`](../docs/CROP_MODEL_ROADMAP.md).
