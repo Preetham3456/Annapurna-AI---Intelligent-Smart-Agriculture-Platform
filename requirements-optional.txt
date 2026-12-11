@@ -1,0 +1,4 @@
+# Optional integrations: Firebase login, Telegram bot and scheduled alerts
+APScheduler>=3.10,<4.0
+firebase-admin>=6.5,<8.0
+pyTelegramBotAPI>=4.23,<5.0

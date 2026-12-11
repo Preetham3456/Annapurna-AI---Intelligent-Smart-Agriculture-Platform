@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#2C1A0E"/>
+<meta name="description" content="Annapurna AI provides crop recommendations, local weather guidance, live mandi prices, and farm scenario estimates."/>
+<title>Annapurna AI — Smart Agriculture Advisory</title>
+<link rel="icon" href="/static/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+* { scrollbar-width: thin; scrollbar-color: rgba(58,107,53,.35) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: rgba(58,107,53,.28); border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(58,107,53,.5); }
+
+:root {
+  --soil:   #24352B;
+  --bark:   #34483A;
+  --clay:   #627266;
+  --sand:   #AEBCAF;
+  --straw:  #E5ECE3;
+  --cream:  #F4F6F1;
+  --leaf:   #3F7049;
+  --sprout: #67966B;
+  --mint:   #DFECDE;
+  --sky:    #527C91;
+  --sun:    #BD922C;
+  --amber:  #B96B1A;
+  --rust:   #A84438;
+  --fog:    rgba(36,53,43,0.07);
+
+  --font-head: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 17px;
+
+  --shadow-sm: 0 2px 8px rgba(31,49,28,0.06);
+  --shadow-md: 0 8px 26px rgba(31,49,28,0.10);
+  --shadow-lg: 0 18px 52px rgba(31,49,28,0.16);
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family: var(--font-body);
+  background: #F4F6F1;
+  color: var(--soil);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+:focus-visible { outline: 3px solid #82bd72; outline-offset: 3px; }
+button, input, select, textarea { font: inherit; }
+button { transition: transform var(--transition), box-shadow var(--transition), background var(--transition); }
+button:not(:disabled):active { transform: translateY(1px); }
+button:disabled { cursor: wait; opacity: .72; }
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+/* ── Topbar ── */
+.topbar {
+  grid-column: 2;
+  grid-row: 1;
+  background: var(--soil);
+  color: var(--cream);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 68px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 2px 10px rgba(25,45,31,.08);
+}
+.topbar-title {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--straw);
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.user-greeting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--cream);
+}
+.user-greeting img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.topbar-signin {
+  display: inline-flex;
+  align-items: center;
+  padding: .45rem 1rem;
+  background: #fff;
+  color: var(--soil);
+  border: none;
+  border-radius: 10px;
+  font-size: .84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.topbar-logout {
+  background: var(--bark);
+  border: 1px solid var(--clay);
+  color: var(--cream);
+  padding: .4rem .9rem;
+  border-radius: var(--r-sm);
+  font-size: .82rem;
+  cursor: pointer;
+}
+.topbar-logout:hover { background: var(--clay); }
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--soil);
+  padding: 1.75rem 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid rgba(255,255,255,.06);
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+.nav-group {
+  padding: 0 1rem 0.6rem;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  margin-bottom: 1rem;
+}
+.nav-group:last-child { border-bottom: none; }
+.nav-label {
+  font-size: .78rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--sand);
+  padding: 0 .75rem;
+  margin-bottom: .45rem;
+  font-family: var(--font-body);
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .62rem .75rem;
+  border-radius: var(--r-sm);
+  color: var(--straw);
+  cursor: pointer;
+  font-size: .9rem;
+  transition: var(--transition);
+  margin-bottom: .15rem;
+  min-height: 42px;
+}
+.nav-item svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  stroke: var(--sand);
+}
+.nav-item:hover { background: rgba(255,255,255,.07); color: var(--cream); }
+.nav-item.active { background: #3F7049; color: #fff; box-shadow: inset 3px 0 #A9C89E; }
+.nav-item.active svg { stroke: #fff; }
+
+/* ── Main ── */
+.main {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding: 2.25rem clamp(1.75rem, 3.5vw, 3.5rem) 4rem;
+  overflow-y: auto;
+  grid-column: 2;
+  grid-row: 2;
+}
+.section { display: none; animation: fadeUp .3s ease both; }
+.section.active { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+/* ── Typography ── */
+.page-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.6rem, 2.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--soil);
+  margin-bottom: .35rem;
+  line-height: 1.25;
+}
+.page-subtitle {
+  color: var(--clay);
+  font-size: .92rem;
+  margin-bottom: 1.6rem;
+  max-width: 62ch;
+}
+.section-title {
+  font-family: var(--font-head);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--soil);
+  margin-bottom: .9rem;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.section-title svg { width: 1.15rem; height: 1.15rem; stroke: var(--leaf); }
+
+/* ── Cards ── */
+.card {
+  background: #fff;
+  border: 1px solid rgba(36,53,43,.09);
+  border-radius: var(--r-lg);
+  padding: 1.6rem;
+  box-shadow: 0 2px 10px rgba(36,53,43,.035);
+  transition: box-shadow var(--transition), border-color var(--transition);
+  margin-bottom: 1.4rem;
+}
+.card-accent { border-left: 3px solid var(--leaf); }
+
+/* ── Metric Tiles ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+.metric-tile {
+  background: #fff;
+  border: 1px solid rgba(36,53,43,.09);
+  border-radius: var(--r-md);
+  padding: 1.1rem 1.3rem;
+  box-shadow: 0 2px 10px rgba(36,53,43,.035);
+}
+.metric-tile .label {
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--clay);
+  margin-bottom: .3rem;
+  font-family: var(--font-body);
+}
+.metric-tile .value {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--soil);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.metric-tile .sub { font-size: .75rem; color: var(--clay); margin-top: .25rem; }
+
+/* ── Forms & Buttons ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+[hidden] { display: none !important; }
+@media (max-width: 720px) { .form-row, .form-row-4 { grid-template-columns: 1fr; } }
+
+.form-group { margin-bottom: 1.1rem; }
+.form-label {
+  display: block;
+  font-size: .83rem;
+  font-weight: 500;
+  color: var(--bark);
+  margin-bottom: .35rem;
+}
+.form-hint { font-weight: 400; color: var(--clay); font-size: .77rem; }
+.form-control {
+  width: 100%;
+  padding: .68rem .95rem;
+  border: 1.5px solid rgba(44,26,14,.16);
+  border-radius: var(--r-sm);
+  font-family: var(--font-body);
+  font-size: .9rem;
+  color: var(--soil);
+  background: #fff;
+  outline: none;
+  transition: var(--transition);
+}
+.form-control:focus {
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 3px rgba(58,107,53,.12);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .72rem 1.4rem;
+  border: none;
+  border-radius: var(--r-sm);
+  font-family: var(--font-body);
+  font-size: .88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--leaf); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #2e5629; box-shadow: var(--shadow-sm); }
+.btn-secondary {
+  background: var(--straw);
+  color: var(--bark);
+  border: 1px solid rgba(44,26,14,.12);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--sand); color: var(--soil); }
+.btn-sm { padding: .48rem .95rem; font-size: .82rem; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ── Search + Autocomplete ── */
+.search-wrap { position: relative; }
+.autocomplete-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: #fff;
+  border: 1.5px solid rgba(44,26,14,.12);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-md);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.autocomplete-item {
+  padding: .68rem 1rem;
+  font-size: .87rem;
+  cursor: pointer;
+  color: var(--soil);
+  border-bottom: 1px solid var(--fog);
+}
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:hover { background: var(--cream); }
+.autocomplete-item strong { color: var(--leaf); font-weight: 600; }
+
+.location-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background: var(--mint);
+  color: var(--leaf);
+  border-radius: var(--r-sm);
+  padding: .4rem .9rem;
+  font-size: .84rem;
+  font-weight: 500;
+  margin-top: .75rem;
+  border: 1px solid rgba(58,107,53,.2);
+}
+
+/* ── Alerts & Badges ── */
+.alert {
+  padding: .85rem 1.1rem;
+  border-radius: var(--r-sm);
+  font-size: .87rem;
+  margin-bottom: 1rem;
+  border: 1px solid transparent;
+}
+.alert-success { background:#edf7ec; border-color:#b8dfb6; color:#1e5c1b; }
+.alert-warning { background:#fdf6e3; border-color:#f0d875; color:#7a5700; }
+.alert-danger  { background:#fdecea; border-color:#f0b8b5; color:#7a1e1a; }
+.alert-info    { background:#e8f3fb; border-color:#b5d4ef; color:#1a4a72; }
+
+.badge {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 6px;
+  font-size: .74rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.badge-green { background:var(--mint); color:var(--leaf); }
+.badge-amber { background:#fdecc8; color:#8a5d0a; }
+.badge-red   { background:#fdd8d6; color:#8a1a16; }
+
+/* ── Home Hero & Workflow (Original Warm Style, Large Logo) ── */
+.hero {
+  background: #fff;
+  border: 1px solid rgba(36,53,43,.09);
+  border-left: 4px solid var(--leaf);
+  border-radius: var(--r-lg);
+  padding: 2.5rem 2.75rem;
+  color: var(--cream);
+  margin-bottom: 1.75rem;
+}
+.hero-inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  flex-wrap: nowrap;
+}
+.hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+.hero-logo {
+  width: min(42%, 430px);
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+@media (max-width: 640px) {
+  .hero-inner { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+}
+.hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-weight: 700;
+  color: var(--soil);
+  margin: 0 0 .6rem;
+  line-height: 1.2;
+}
+.hero p {
+  color: var(--clay);
+  opacity: 1;
+  max-width: 54ch;
+  font-size: .98rem;
+  line-height: 1.7;
+}
+
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.home-stat {
+  background: #fff;
+  border-radius: var(--r-md);
+  padding: 1.15rem 1.35rem;
+  border: 1px solid rgba(44,26,14,.09);
+  box-shadow: 0 2px 10px rgba(36,53,43,.035);
+  display: flex;
+  flex-direction: column;
+}
+.home-stat .hs-icon { margin-bottom: .45rem; }
+.home-stat .hs-num { font-family: var(--font-head); font-size: 1.45rem; font-weight: 700; color: var(--leaf); }
+.home-stat .hs-txt { font-size: .84rem; color: var(--clay); margin-top: .15rem; }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.step {
+  background: #fff;
+  border-radius: var(--r-md);
+  padding: 1.25rem;
+  border: 1px solid rgba(44,26,14,.09);
+  box-shadow: 0 2px 10px rgba(36,53,43,.035);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.step:hover { border-color: var(--leaf); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(36,53,43,.09); }
+.step-num {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--leaf); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: .82rem; font-weight: 700;
+  margin-bottom: .75rem;
+}
+.step h4 { font-size: .94rem; font-weight: 600; color: var(--soil); margin-bottom: .3rem; }
+.step p { font-size: .82rem; color: var(--clay); line-height: 1.5; }
+
+/* ── Weather Strip ── */
+.weather-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, var(--leaf), #2e5629);
+  color: #fff;
+  border-radius: var(--r-lg);
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+}
+.weather-big { font-family: var(--font-head); font-size: 2.8rem; font-weight: 700; line-height: 1; }
+.weather-desc { font-size: .92rem; opacity: .88; margin-top: .3rem; }
+.weather-stats-row { display: flex; gap: 2rem; flex-wrap: wrap; }
+.weather-stat { text-align: center; }
+.weather-stat .ws-value { font-family: var(--font-head); font-size: 1.5rem; font-weight: 600; }
+.weather-stat .ws-label { font-size: .72rem; opacity: .78; letter-spacing: .06em; text-transform: uppercase; }
+
+.advisory-list { display: flex; flex-direction: column; gap: .6rem; }
+.advisory-msg { padding: .75rem 1rem; border-radius: var(--r-sm); font-size: .88rem; border-left: 4px solid transparent; }
+.advisory-ok { background:#edf7ec; border-color:var(--sprout); color:#1e5c1b; }
+.advisory-warn { background:#fdf6e3; border-color:var(--sun); color:#7a5700; }
+
+/* ── Decision Banner ── */
+.decision-banner {
+  border-radius: var(--r-md);
+  padding: 1.1rem 1.4rem;
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 1rem 0;
+}
+.decision-green { background:#edf7ec; color:#1e5c1b; border:1.5px solid #b8dfb6; }
+.decision-amber { background:#fdf6e3; color:#7a5700; border:1.5px solid #f0d875; }
+.decision-red   { background:#fdecea; color:#7a1e1a; border:1.5px solid #f0b8b5; }
+
+/* ── Tables, Charts, Chips ── */
+.chart-box {
+  background: #fff;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(44,26,14,.08);
+  padding: .5rem;
+  margin-bottom: 1.4rem;
+}
+.data-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.data-table th {
+  padding: .6rem .8rem;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--clay);
+  background: var(--cream);
+  border-bottom: 1.5px solid rgba(44,26,14,.1);
+}
+.data-table td {
+  padding: .58rem .8rem;
+  border-bottom: 1px solid rgba(44,26,14,.06);
+}
+.data-table tr:last-child td { border-bottom: none; }
+
+.acc-chips { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+.acc-chip {
+  background: #fff;
+  border: 1px solid rgba(44,26,14,.1);
+  border-radius: var(--r-md);
+  padding: .65rem 1.1rem;
+  text-align: center;
+  min-width: 115px;
+  box-shadow: var(--shadow-sm);
+}
+.acc-chip .param { font-size: .7rem; color: var(--clay); text-transform: uppercase; font-family: var(--font-mono); }
+.acc-chip .pct { font-family: var(--font-head); font-size: 1.4rem; font-weight: 700; color: var(--leaf); }
+
+.seg-control {
+  display: inline-flex;
+  background: var(--straw);
+  border-radius: var(--r-sm);
+  padding: 3px;
+  margin-bottom: 1.25rem;
+}
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: .45rem 1rem;
+  font-size: .83rem;
+  font-weight: 500;
+  color: var(--bark);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.seg-btn.active { background: #fff; color: var(--soil); box-shadow: var(--shadow-sm); }
+
+/* ── Live mandi market results use the shared data table styles ── */
+/* ── Toggle Switch ── */
+.toggle-row { display: flex; align-items: center; gap: .75rem; }
+.toggle-switch { position: relative; width: 42px; height: 22px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0; cursor: pointer;
+  background: #B8C2B9; border-radius: 99px; transition: .25s;
+}
+.toggle-slider:before {
+  content: ''; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px;
+  background: white; border-radius: 50%; transition: .25s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--leaf); }
+.toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); }
+.toggle-label { font-size: .86rem; color: var(--bark); font-weight: 500; }
+
+/* ── Language Picker ── */
+.lang-picker { position: relative; }
+.lang-btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--bark); border: 1px solid var(--clay);
+  color: var(--cream); padding: .4rem .95rem;
+  border-radius: var(--r-sm); font-size: .84rem; cursor: pointer;
+}
+.lang-btn:hover { background: var(--clay); }
+.lang-dropdown {
+  display: none; position: absolute; top: calc(100% + 6px); right: 0;
+  background: #fff; border: 1.5px solid rgba(44,26,14,.12);
+  border-radius: var(--r-md); box-shadow: var(--shadow-md);
+  min-width: 170px; z-index: 999; overflow: hidden;
+}
+.lang-dropdown.open { display: block; }
+.lang-option {
+  padding: .65rem 1rem; font-size: .86rem; color: var(--soil);
+  cursor: pointer; border-bottom: 1px solid var(--fog);
+}
+.lang-option:last-child { border-bottom: none; }
+.lang-option:hover { background: var(--cream); }
+.lang-option.active { background: var(--mint); color: var(--leaf); font-weight: 600; }
+
+/* ── Spinner & Overlay ── */
+.spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+  border-radius: 50%; animation: spin .7s linear infinite;
+}
+.spinner-dark { border-color: rgba(44,26,14,.15); border-top-color: var(--leaf); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.translating-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(44,26,14,0.45);
+  display: flex; align-items: center; justify-content: center;
+}
+.translating-box {
+  background: #fff; border-radius: var(--r-lg); padding: 1.75rem 2.25rem;
+  text-align: center; box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column; align-items: center; gap: .7rem;
+}
+.t-spinner {
+  width: 28px; height: 28px;
+  border: 3px solid rgba(58,107,53,.2); border-top-color: var(--leaf);
+  border-radius: 50%; animation: spin .7s linear infinite;
+}
+
+/* ── Rukmini Full-Page & Floating Chat ── */
+.rukmini-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: calc(100vh - 230px);
+  min-height: 460px;
+  background: #fff;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(44,26,14,.1);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  max-width: 960px;
+}
+.rk-head, #cb-head {
+  background: var(--soil);
+  color: var(--cream);
+  padding: .9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.rk-msgs, #cb-msgs {
+  overflow-y: auto;
+  padding: 1.15rem;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.rk-bar, #cb-bar {
+  padding: .75rem 1rem;
+  border-top: 1px solid rgba(44,26,14,.08);
+  display: flex;
+  gap: .6rem;
+  align-items: flex-end;
+  background: #fff;
+}
+#rk-input, #cb-input {
+  flex: 1;
+  border: 1px solid var(--clay);
+  border-radius: 14px;
+  padding: .5rem .9rem;
+  font-family: var(--font-body);
+  font-size: .88rem;
+  color: var(--soil);
+  background: #fff;
+  outline: none;
+  resize: none;
+  max-height: 100px;
+}
+#rk-input:focus, #cb-input:focus { border-color: var(--leaf); }
+.rk-msg, .cb-msg {
+  max-width: 82%;
+  padding: .65rem .95rem;
+  border-radius: 14px;
+  font-size: .88rem;
+  line-height: 1.55;
+  word-break: break-word;
+}
+.rk-msg.bot, .cb-msg.bot {
+  background: #fff;
+  border: 1px solid rgba(44,26,14,.1);
+  align-self: flex-start;
+  color: var(--soil);
+}
+.rk-msg.user, .cb-msg.user {
+  background: var(--leaf);
+  color: #fff;
+  align-self: flex-end;
+}
+.cb-p { margin: 0 0 .45rem; }
+.cb-p:last-child { margin-bottom: 0; }
+.cb-h { font-family: var(--font-head); font-size: .95rem; font-weight: 700; margin: .4rem 0 .25rem; }
+.cb-ul, .cb-ol { margin: .3rem 0 .45rem 1.1rem; }
+.cb-li, .cb-li-num { margin-bottom: .2rem; }
+.cb-hr { border: none; border-top: 1px dashed rgba(44,26,14,.2); margin: .4rem 0; }
+
+.cb-tts-btn, .chat-mic-btn, #cb-mic {
+  background: var(--bark);
+  border: 1px solid var(--clay);
+  color: var(--cream);
+  border-radius: var(--r-sm);
+  padding: .35rem .8rem;
+  font-size: .8rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+.cb-tts-btn.on { background: var(--sprout); border-color: var(--sprout); color: #fff; }
+.chat-mic-btn.listening, #cb-mic.listening { background: var(--rust); border-color: var(--rust); color: #fff; }
+.cb-chip {
+  background: #fff;
+  border: 1px solid rgba(58,107,53,.3);
+  color: var(--leaf);
+  border-radius: var(--r-sm);
+  padding: .32rem .75rem;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.cb-chip:hover { background: var(--mint); }
+.rk-typing, .cb-typing {
+  display: flex; gap: 4px; align-items: center;
+  padding: .5rem .85rem; background: #fff;
+  border: 1px solid rgba(44,26,14,.1);
+  border-radius: 14px; align-self: flex-start; width: fit-content;
+}
+.rk-typing span, .cb-typing span {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--clay);
+  animation: cbDot 1.2s infinite;
+}
+.rk-typing span:nth-child(2), .cb-typing span:nth-child(2) { animation-delay: .2s; }
+.rk-typing span:nth-child(3), .cb-typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes cbDot { 0%,80%,100%{opacity:.3} 40%{opacity:1} }
+
+#cb-bubble {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+  width: 54px; height: 54px; border-radius: 12px;
+  background: #fff; border: 2px solid rgba(58,107,53,0.4);
+  cursor: pointer; box-shadow: var(--shadow-md);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; padding: 0;
+}
+#cb-bubble:hover { border-color: var(--leaf); transform: scale(1.05); }
+#cb-panel {
+  position: fixed; bottom: 92px; right: 28px; z-index: 9998;
+  width: 376px; max-height: 520px;
+  background: #fff; border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg); border: 1px solid rgba(44,26,14,.12);
+  display: none; flex-direction: column; overflow: hidden;
+}
+#cb-panel.open { display: flex; }
+#cb-close { background: none; border: none; color: var(--sand); font-size: 1.05rem; cursor: pointer; padding: 0 0 0 .4rem; }
+#cb-send {
+  background: var(--leaf); color: #fff; border: none; border-radius: 8px;
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .topbar { grid-column: 1; padding: 0 1rem; }
+  .sidebar {
+    position: fixed; bottom: 0; left: 0; right: 0; top: auto; height: auto;
+    flex-direction: row; display: flex; padding: .4rem; gap: .25rem;
+    border-right: none; border-top: 1px solid var(--bark); z-index: 99;
+    grid-column: 1; grid-row: auto; overflow-x: auto;
+  }
+  .nav-group { padding: 0; border: none; margin: 0; display: flex; gap: .25rem; flex-shrink: 0; }
+  .nav-label { display: none; }
+  .nav-item { flex-direction: column; justify-content: center; gap: .15rem; font-size: .62rem; padding: .4rem .55rem; min-width: 62px; min-height: 54px; flex-shrink: 0; white-space: nowrap; }
+  .main { padding: 1.5rem 1rem 7rem; grid-column: 1; grid-row: 2; }
+  .topbar { height: 60px; }
+  .page-title { font-size: 1.45rem; }
+  .card { padding: 1.15rem; }
+  .hero { padding: 1.75rem 1.25rem; }
+  .hero-logo { width: min(100%, 430px); max-height: 110px; }
+  #cb-panel { width: calc(100vw - 32px); right: 16px; bottom: 84px; max-height: min(520px, calc(100dvh - 110px)); }
+}
+@media (max-width: 420px) {
+  .topbar { padding: 0 .7rem; gap: .5rem; }
+  .topbar-right { gap: .45rem; }
+  .user-greeting { font-size: .78rem; }
+  .main { padding-inline: .75rem; }
+  .hero h1 { font-size: 1.55rem; }
+  .hero-logo { max-height: 88px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbarTitle">Annapurna AI</div>
+    <div class="topbar-right">
+      <div id="user-greeting" class="user-greeting">
+        <i data-lucide="user" style="width:16px;height:16px;stroke:var(--straw);"></i>
+        <span id="user-name">Guest</span>
+      </div>
+      <a href="/login" id="login-link" class="topbar-signin">Sign In</a>
+      <button id="logout-btn" style="display:none;" class="topbar-logout" onclick="doLogout()" type="button">Log Out</button>
+
+      <div class="lang-picker">
+        <button class="lang-btn" id="langBtn" type="button">
+          <span class="flag">EN</span>
+          <span id="langBtnLabel">English</span>
+          <span style="font-size:.65rem;opacity:.7;">▼</span>
+        </button>
+        <div class="lang-dropdown" id="langDropdown">
+          <div class="lang-option active" data-lang="en" data-flag="EN" data-label="English">English</div>
+          <div class="lang-option" data-lang="hi" data-flag="HI" data-label="हिंदी">हिंदी</div>
+          <div class="lang-option" data-lang="kn" data-flag="KN" data-label="ಕನ್ನಡ">ಕನ್ನಡ</div>
+          <div class="lang-option" data-lang="ta" data-flag="TA" data-label="தமிழ்">தமிழ்</div>
+          <div class="lang-option" data-lang="te" data-flag="TE" data-label="తెలుగు">తెలుగు</div>
+          <div class="lang-option" data-lang="ml" data-flag="ML" data-label="മലയാളം">മലയാളം</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" data-section="home" role="button" tabindex="0" aria-current="page"><i data-lucide="home"></i> Home</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Assistant</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="rukmini"><i data-lucide="message-square"></i> Rukmini Chat</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="twin"><i data-lucide="sprout"></i> My Farm Twin</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Tools</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="location"><i data-lucide="map-pin"></i> Choose Location</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="weather"><i data-lucide="cloud-sun"></i> Weather Advisory</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="msp"><i data-lucide="trending-up"></i> MSP Trends</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="profit"><i data-lucide="indian-rupee"></i> Profitability</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="soil"><i data-lucide="flask-conical"></i> Soil Parameters</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="pricepred"><i data-lucide="store"></i> Live Mandi Prices</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Info</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="models"><i data-lucide="bar-chart-2"></i> Model Evaluation</div>
+      <div class="nav-item" role="button" tabindex="0" data-section="settings"><i data-lucide="settings"></i> Settings</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ═══ HOME ═══ -->
+    <div class="section active" id="sec-home">
+      <div class="hero">
+        <div class="hero-inner">
+          <img src="/static/Logo.png" alt="Annapurna AI" class="hero-logo">
+          <div class="hero-copy">
+            <h1>Smart Farming &amp; Agriculture Advisory</h1>
+            <p>
+              Welcome to Annapurna AI. Meet Rukmini, your farming companion for live weather normals,
+              crop profitability analysis, soil-based crop recommendations, and farm history tracking
+              in your regional language.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-stats">
+        <div class="home-stat">
+          <span class="hs-icon"><i data-lucide="wheat" style="width:1.6rem;height:1.6rem;stroke:var(--leaf);"></i></span>
+          <span class="hs-num">22 Crop Classes</span>
+          <span class="hs-txt">Balanced benchmark dataset</span>
+        </div>
+        <div class="home-stat">
+          <span class="hs-icon"><i data-lucide="calendar" style="width:1.6rem;height:1.6rem;stroke:var(--leaf);"></i></span>
+          <span class="hs-num">10-Year</span>
+          <span class="hs-txt">Open-Meteo Climate Normals</span>
+        </div>
+        <div class="home-stat">
+          <span class="hs-icon"><i data-lucide="sprout" style="width:1.6rem;height:1.6rem;stroke:var(--leaf);"></i></span>
+          <span class="hs-num">Farm Twin</span>
+          <span class="hs-txt">Your Farm History</span>
+        </div>
+        <div class="home-stat">
+          <span class="hs-icon"><i data-lucide="globe" style="width:1.6rem;height:1.6rem;stroke:var(--leaf);"></i></span>
+          <span class="hs-num">6 Languages</span>
+          <span class="hs-txt">Six regional languages</span>
+        </div>
+      </div>
+
+      <div class="section-title"><i data-lucide="compass"></i> Recommended Workflow</div>
+      <div class="steps">
+        <div class="step" role="button" tabindex="0" onclick="navigate('location')">
+          <div class="step-num">1</div>
+          <h4>Set Farm Location</h4>
+          <p>Search your village, town, or city, or auto-detect via IP.</p>
+        </div>
+        <div class="step" role="button" tabindex="0" onclick="navigate('weather')">
+          <div class="step-num">2</div>
+          <h4>Fetch Weather Normals</h4>
+          <p>Get live weather alongside 10-year climate normals for your coordinates.</p>
+        </div>
+        <div class="step" role="button" tabindex="0" onclick="navigate('profit')">
+          <div class="step-num">3</div>
+          <h4>Check Profitability</h4>
+          <p>Compare illustrative cost and return scenarios across 34 crops.</p>
+        </div>
+        <div class="step" role="button" tabindex="0" onclick="navigate('soil')">
+          <div class="step-num">4</div>
+          <h4>Soil &amp; Crop Prediction</h4>
+          <p>Enter soil NPK and pH readings to get ML crop recommendations.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LOCATION ═══ -->
+    <div class="section" id="sec-location">
+      <div class="page-title" data-key="region_header">Select Farming Region</div>
+      <div class="page-subtitle">Search your location to unlock weather data and climate-adjusted recommendations.</div>
+
+      <div class="card card-accent">
+        <div class="section-title"><i data-lucide="radio"></i> <span data-key="location_header">Auto Detect Location</span></div>
+        <button class="btn btn-secondary" id="btnDetect" type="button">
+          <i data-lucide="crosshair"></i> <span data-key="detect_btn">Detect My City</span>
+        </button>
+        <div id="detectResult" style="margin-top:.75rem"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><i data-lucide="search"></i> Search Location</div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Type your address, village, town or city</label>
+          <div class="search-wrap">
+            <input type="text" id="searchInput" class="form-control"
+              placeholder="e.g. Whitefield Bengaluru, Nashik, or any village name"
+              autocomplete="off"/>
+            <div class="autocomplete-list" id="autocompleteList" style="display:none"></div>
+          </div>
+          <div id="locationSearchStatus" class="form-hint" role="status" aria-live="polite"></div>
+        </div>
+        <div id="locationConfirmed"></div>
+      </div>
+    </div>
+
+    <!-- ═══ WEATHER ═══ -->
+    <div class="section" id="sec-weather">
+      <div class="page-title" data-key="weather_header">Weather Advisory</div>
+      <div class="page-subtitle">Live conditions and 10-year climate normals for your selected location.</div>
+
+      <div id="weatherNoLocation" class="alert alert-info">
+        Please choose your farm location first in the <strong>Choose Location</strong> section.
+      </div>
+
+      <div id="weatherReady" style="display:none">
+        <button class="btn btn-primary" id="btnWeather" type="button">
+          <i data-lucide="cloud-sun"></i> <span data-key="weather_btn">Get Weather Advisory</span>
+        </button>
+        <div id="weatherResult" style="margin-top:1.5rem"></div>
+      </div>
+    </div>
+
+    <!-- ═══ MSP TRENDS ═══ -->
+    <div class="section" id="sec-msp">
+      <div class="page-title">Government Support-Price Trends</div>
+      <div class="page-subtitle">Official MSP by marketing-season start year (₹/quintal); sugarcane uses its separate FRP. These are announced support prices, not live mandi quotes. Each crop ends at its latest announced season.</div>
+      <p class="form-hint">Official sources: <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2148518" target="_blank" rel="noopener">MSP 2021–26 tables</a>, <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2269182" target="_blank" rel="noopener">MSP 2026–27</a>, <a href="https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&amp;NoteId=160617" target="_blank" rel="noopener">Rabi MSP 2027–28</a>, and <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2258113" target="_blank" rel="noopener">sugarcane FRP</a>.</p>
+
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Filter by crop</label>
+          <select class="form-control" id="mspFilter" style="max-width:240px">
+            <option value="all">Core MSP crops</option>
+            <option value="rice">Rice</option>
+            <option value="maize">Maize</option>
+            <option value="wheat">Wheat</option>
+            <option value="jowar">Jowar</option>
+            <option value="bajra">Bajra</option>
+            <option value="cotton">Cotton</option>
+            <option value="sugarcane">Sugarcane (₹/q FRP)</option>
+            <option value="groundnut">Groundnut</option>
+            <option value="soybean">Soybean</option>
+            <option value="mustard">Mustard</option>
+            <option value="chickpea">Chickpea</option>
+            <option value="lentil">Lentil</option>
+            <option value="jute">Jute</option>
+          </select>
+        </div>
+        <div class="chart-box">
+          <div id="mspChart" style="height:360px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROFIT ═══ -->
+    <div class="section" id="sec-profit">
+      <div class="page-title" data-key="profit_header">Profitability Checker</div>
+      <div class="page-subtitle">Enter your land size, budget, and chosen crop to evaluate cost, yield, and risk.</div>
+
+      <div id="profitNoWeather" class="alert alert-warning" style="display:none">
+        Fetch local weather first to supply the local climate context used by this illustrative scenario.
+      </div>
+
+      <div class="card card-accent">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" data-key="land_input">Land size (acres)</label>
+            <input type="number" id="landInput" class="form-control" value="1" min="0.5" max="100" step="0.5" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-key="budget_input">Your budget (₹)</label>
+            <input type="number" id="budgetInput" class="form-control" value="50000" min="1" step="1" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-key="crop_select">Select crop for analysis</label>
+          <select id="cropSelect" class="form-control"></select>
+        </div>
+        <button class="btn btn-primary" id="btnProfit" type="button">
+          <i data-lucide="calculator"></i> <span data-key="check_btn">Check Profitability</span>
+        </button>
+      </div>
+
+      <div id="profitResult"></div>
+    </div>
+
+    <!-- ═══ SOIL & CROP ═══ -->
+    <div class="section" id="sec-soil">
+      <div class="page-title" data-key="soil_header">Soil Parameter &amp; Crop Prediction</div>
+      <div class="page-subtitle">Rank crop matches from measured soil values, planned-season rainfall and local weather normals for your planting months.</div>
+
+      <div id="soilAccuracy" class="acc-chips"></div>
+
+      <div class="card card-accent">
+        <div class="form-row-4">
+          <div class="form-group"><label class="form-label">Nitrogen (N), kg/ha</label><input type="number" id="soilN" class="form-control" placeholder="Soil test N" min="0" max="140" step="1"/></div>
+          <div class="form-group"><label class="form-label">Phosphorus (P), kg/ha</label><input type="number" id="soilP" class="form-control" placeholder="Soil test P" min="5" max="145" step="1"/></div>
+          <div class="form-group"><label class="form-label">Potassium (K), kg/ha</label><input type="number" id="soilK" class="form-control" placeholder="Soil test K" min="5" max="205" step="1"/></div>
+          <div class="form-group"><label class="form-label">Soil pH</label><input type="number" id="soilPh" class="form-control" placeholder="Soil test pH" min="3.5" max="9.94" step="0.1"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Planned crop-season rainfall (mm)</label><input type="number" id="soilRainfall" class="form-control" placeholder="Expected season rainfall" min="20.2" max="298.6" step="1"/><small class="form-hint">Use expected rainfall for the crop season, not annual rainfall. Training range: 20.2–298.6 mm.</small></div>
+          <div class="form-group"><label class="form-label">Land size (acres)</label><input type="number" id="soilLand" class="form-control" value="1" min="0.5" max="100" step="0.5" required/></div>
+          <div class="form-group"><label class="form-label">Budget (₹)</label><input type="number" id="soilBudget" class="form-control" value="50000" min="1" step="1" required/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="soilSeasonStart">Planting season start month</label><select id="soilSeasonStart" class="form-control"><option value="">Choose month</option></select></div>
+          <div class="form-group"><label class="form-label" for="soilSeasonEnd">Planting season end month</label><select id="soilSeasonEnd" class="form-control"><option value="">Choose month</option></select></div>
+        </div>
+        <div id="soilClimateNote" class="form-hint" style="margin-bottom:1rem;">Fetch local weather and select the planting months to calculate 10-year seasonal temperature and humidity averages.</div>
+        <button class="btn btn-primary" id="btnSoilFull" type="button"><i data-lucide="flask-conical"></i> Recommend crops</button>
+      </div>
+      <div id="predictResult" aria-live="polite"></div>
+    </div>
+
+    <!-- ═══ MODELS ═══ -->
+    <div class="section" id="sec-models">
+      <div class="page-title" data-key="model_header">Model Evaluation</div>
+      <div class="page-subtitle">Random Forest classification benchmark using 2,200 labeled examples from the bundled dataset.</div>
+      <div id="modelAccCards" class="acc-chips"></div>
+      <div class="card">
+        <p style="font-size:.9rem;color:var(--clay);line-height:1.7">
+          Crop labels are categories, so this is classification, not regression. The page reports one stratified 80/20 holdout and its confusion matrix; repeated 5-fold splits of the same file average 99.53% (±0.28 points). These are benchmark results only: this Kaggle dataset has no farm locations or observed field outcomes, so neither score confirms real-world crop accuracy. Model scores are Random Forest vote shares, not calibrated probabilities. Recommendations are withheld when inputs are unlike examples in the benchmark.
+        </p>
+        <div class="section-title">Holdout confusion matrix</div>
+        <div id="confusionMatrixChart" style="height:620px" aria-label="Actual versus predicted crop classes confusion matrix"></div>
+        <p class="form-hint">Rows are actual crop labels; columns are predicted labels. Use hover to inspect the number of test examples in each cell.</p>
+      </div>
+    </div>
+
+    <!-- ═══ LIVE MANDI PRICES ═══ -->
+    <div class="section" id="sec-pricepred">
+      <div class="page-title">Live Mandi Prices</div>
+      <div class="page-subtitle">Daily AGMARKNET market observations via a free mirror of data.gov.in. Arrival dates are shown and may lag.</div>
+      <div class="card card-accent">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="ppCrop">Commodity</label><select class="form-control" id="ppCrop"><option value="Rice">Rice</option><option value="Wheat">Wheat</option><option value="Maize">Maize</option><option value="Tomato">Tomato</option><option value="Onion">Onion</option><option value="Potato">Potato</option><option value="Banana">Banana</option><option value="Cotton">Cotton</option><option value="Coffee">Coffee</option><option value="Soybean">Soybean</option><option value="Groundnut">Groundnut</option><option value="Jowar">Jowar</option><option value="Bajra">Bajra</option><option value="Ragi">Ragi</option><option value="Turmeric">Turmeric</option><option value="Dry Chillies">Dry Chillies</option><option value="Garlic">Garlic</option><option value="Ginger">Ginger</option><option value="Cabbage">Cabbage</option><option value="Cauliflower">Cauliflower</option><option value="Brinjal">Brinjal</option><option value="Lady Finger">Lady Finger / Okra</option></select></div>
+          <div class="form-group"><label class="form-label" for="ppState">State (optional)</label><select class="form-control" id="ppState"><option value="">All states</option><option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option></select></div>
+          <div class="form-group"><label class="form-label" for="ppMarket">Market / APMC (optional)</label><input class="form-control" id="ppMarket" maxlength="100" placeholder="e.g. Narasaraopet APMC"></div>
+        </div>
+        <button class="btn btn-primary" id="btnPricePredict" type="button"><i data-lucide="search"></i> Fetch mandi prices</button>
+        <div id="ppStatus" role="status" style="margin-top:.75rem"></div>
+        <div class="form-row" id="ppForecastControls" hidden style="margin-top:1rem">
+          <div class="form-group" style="flex:2"><label class="form-label" for="ppForecastMarket">Select a mandi from these results</label><select class="form-control" id="ppForecastMarket"><option value="">Choose a mandi…</option></select></div>
+          <div class="form-group"><label class="form-label" for="ppForecastQuantity">Quantity (quintals)</label><input class="form-control" id="ppForecastQuantity" type="number" min="0.1" max="10000000" step="0.1" placeholder="Enter quantity" inputmode="decimal" required></div>
+          <div class="form-group" style="align-self:end"><button class="btn btn-secondary" id="btnMandiForecast" type="button"><i data-lucide="chart-no-axes-combined"></i> Estimate next 6 months</button></div>
+        </div>
+        <div id="ppForecastStatus" role="status" style="margin-top:.65rem"></div>
+      </div>
+      <div id="ppResult" aria-live="polite"></div>
+      <div id="ppForecastResult" aria-live="polite"></div>
+    </div>
+
+    <!-- ═══ RUKMINI CHAT ═══ -->
+    <div class="section" id="sec-rukmini">
+      <div class="page-title">Rukmini — Farm Assistant</div>
+      <div class="page-subtitle">Ask about crops, mandi prices, weather, or your Digital Twin history in 6 languages with voice support.</div>
+
+      <div class="rukmini-shell">
+        <div class="rk-head">
+          <div style="width:34px;height:34px;border-radius:8px;background:var(--leaf);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i data-lucide="message-square" style="width:17px;height:17px;stroke:#fff;"></i>
+          </div>
+          <div style="flex:1;line-height:1.25">
+            <div style="font-weight:700;font-size:.98rem">Rukmini</div>
+            <div style="font-size:.8rem;color:var(--sand)">Farm Advisory Assistant</div>
+          </div>
+          <button class="cb-tts-btn" id="rk-tts-toggle" onclick="rkToggleTTS()" type="button">Voice</button>
+          <button id="rk-mic-btn" onclick="rkMic()" class="chat-mic-btn" type="button">Mic</button>
+        </div>
+        <div class="rk-msgs" id="rk-msgs">
+          <div class="rk-msg bot"><strong>Namaste, I am Rukmini.</strong><br><br>
+I can help you check crop profitability, interpret soil test values, look up mandi prices, or review your Digital Farm Twin history in English, Hindi, Kannada, Tamil, Telugu, or Malayalam.</div>
+          <div id="rk-chips" style="display:flex;flex-wrap:wrap;gap:.45rem;padding:.2rem 0;">
+            <button class="cb-chip" onclick="rkChip(this)" type="button">Will my crop make profit?</button>
+            <button class="cb-chip" onclick="rkChip(this)" type="button">How does rainfall affect crops?</button>
+            <button class="cb-chip" onclick="rkChip(this)" type="button">Best crop for my soil</button>
+            <button class="cb-chip" onclick="rkChip(this)" type="button">What should I plant this season?</button>
+            <button class="cb-chip" onclick="rkChip(this)" type="button">Compare wheat vs maize</button>
+            <button class="cb-chip" onclick="rkChip(this)" type="button">When to sell my harvest?</button>
+          </div>
+        </div>
+        <div class="rk-bar">
+          <textarea id="rk-input" rows="1" placeholder="Ask Rukmini anything..." onkeydown="rkKey(event)"></textarea>
+          <button onclick="rkSend()" class="btn btn-primary btn-sm" type="button">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MY FARM TWIN ═══ -->
+    <div class="section" id="sec-twin">
+      <div class="page-title">My Farm Digital Twin</div>
+      <div class="page-subtitle">Your cumulative farming profile built from weather checks, soil scans, and profitability sessions.</div>
+
+      <div id="twinNotLoggedIn" class="alert alert-info" style="display:none">
+        Please <a href="/login" style="color:var(--leaf);font-weight:600">log in</a> to view your Digital Farm Twin.
+      </div>
+
+      <div id="twinDashboard" style="display:none">
+        <div class="metrics-grid" id="twinMetrics"></div>
+
+        <div class="card card-accent">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div class="section-title" style="margin-bottom:.2rem"><i data-lucide="sprout"></i> Personalized Twin Recommendation</div>
+              <div class="form-hint">Computed from your stored soil averages, annual rainfall, land size, and budget history.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="loadTwinRecommendation()">Compute Best Crop</button>
+          </div>
+          <div id="twinRecommendResult" style="margin-top:.85rem;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><i data-lucide="table"></i> Crop Session History</div>
+          <div id="twinProfitHistory"><div style="color:var(--clay);font-size:.88rem">No profit sessions recorded yet.</div></div>
+        </div>
+
+        <div class="form-row">
+          <div class="card">
+            <div class="section-title"><i data-lucide="flask-conical"></i> Soil Scans</div>
+            <div id="twinSoilHistory"><div style="color:var(--clay);font-size:.88rem">No soil scans yet.</div></div>
+          </div>
+          <div class="card">
+            <div class="section-title"><i data-lucide="cloud-sun"></i> Weather History</div>
+            <div id="twinWeatherHistory"><div style="color:var(--clay);font-size:.88rem">No weather snapshots yet.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="section" id="sec-settings">
+      <div class="page-title">Settings</div>
+      <div class="page-subtitle">Manage Telegram weather alerts, response language, and account preferences.</div>
+
+      <div id="settingsNotLoggedIn" class="alert alert-info" style="display:none">
+        Please <a href="/login" style="color:var(--leaf);font-weight:600">log in</a> to manage your settings.
+      </div>
+
+      <div id="settingsDashboard" style="display:none">
+        <div class="card card-accent">
+          <div class="section-title"><i data-lucide="bell"></i> Telegram Weather Alerts</div>
+          <p style="font-size:.88rem;color:var(--clay);margin-bottom:1rem;line-height:1.6">
+            Receive daily 7:00 AM farm weather summaries and instant severe weather alerts on Telegram based on your saved farm location.
+          </p>
+          <div id="telegramConfigNotice" class="alert alert-info" style="display:none" role="status"></div>
+
+          <div class="toggle-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="telegramAlertsToggle" onchange="saveTelegramAlerts(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label">Enable Telegram weather alerts</span>
+          </div>
+
+          <div id="telegramConnectSection" style="display:none;margin-top:1.1rem">
+            <div id="telegramConnected" style="display:none">
+              <div class="alert alert-success" style="margin-bottom:.75rem">
+                Telegram connected. Alerts will be sent to your Telegram account.
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="disconnectTelegram()" type="button">Disconnect Telegram</button>
+            </div>
+
+            <div id="telegramNotConnected" style="display:none">
+              <div class="alert alert-warning" style="margin-bottom:.75rem">
+                Telegram not connected yet. Click below to link your account.
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="connectTelegram()" id="connectTelegramBtn" type="button">
+                <span id="connectTelegramBtnText">Connect Telegram</span>
+              </button>
+              <p class="form-hint" style="margin-top:.5rem">Opens Telegram — press Start in the bot chat to finish linking.</p>
+            </div>
+          </div>
+          <div id="telegramStatus" style="margin-top:.75rem;font-size:.82rem;color:var(--clay)"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><i data-lucide="globe"></i> Chat &amp; Language Preferences</div>
+          <div class="form-group">
+            <label class="form-label">Rukmini's default response language</label>
+            <select class="form-control" id="settingsLangSelect" style="max-width:220px" onchange="saveLang(this.value)">
+              <option value="English">English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Kannada">Kannada</option>
+              <option value="Tamil">Tamil</option>
+              <option value="Telugu">Telugu</option>
+              <option value="Malayalam">Malayalam</option>
+            </select>
+            <div id="langSaveStatus" style="margin-top:.4rem;font-size:.82rem;color:var(--clay)"></div>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle-switch">
+              <input type="checkbox" id="smsToggle" onchange="saveSmsMode(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label">Compact plain-text responses (up to 160 characters)</span>
+          </div>
+          <div id="smsModeStatus" style="margin-top:.4rem;font-size:.82rem;color:var(--clay)"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><i data-lucide="user"></i> Account</div>
+          <div id="settingsUserInfo" style="font-size:.9rem;color:var(--soil);line-height:1.8"></div>
+          <button class="btn btn-secondary btn-sm" onclick="doLogout()" style="margin-top:.75rem" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FLOATING CHATBOT -->
+<button id="cb-bubble" onclick="cbToggle()" title="Rukmini" type="button" style="background:var(--soil);border-color:var(--leaf);">
+  <i data-lucide="message-square" style="width:22px;height:22px;stroke:#fff;"></i>
+</button>
+
+<div id="cb-panel">
+  <div id="cb-head">
+    <div style="width:32px;height:32px;border-radius:8px;background:var(--leaf);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <i data-lucide="message-square" style="width:16px;height:16px;stroke:#fff;"></i>
+    </div>
+    <div style="flex:1;line-height:1.2">
+      <div style="font-weight:700;font-size:.95rem;color:#fff">Rukmini</div>
+      <div style="font-size:.76rem;color:var(--sand)">Farm Advisory Assistant</div>
+    </div>
+    <button class="cb-tts-btn" id="cb-tts-toggle" onclick="cbToggleTTS()" type="button">Voice</button>
+    <button id="cb-close" onclick="cbToggle()" type="button">✕</button>
+  </div>
+  <div id="cb-msgs">
+    <div class="cb-msg bot"><strong>Namaste, I am Rukmini.</strong><br><br>Ask me about crop selection, local weather, profitability, or mandi prices.</div>
+    <div id="cb-chips" style="display:flex;flex-wrap:wrap;gap:.4rem;padding:.2rem 0;">
+      <button class="cb-chip" onclick="cbChip(this)" type="button">Where do I begin?</button>
+      <button class="cb-chip" onclick="cbChip(this)" type="button">Check my local weather</button>
+      <button class="cb-chip" onclick="cbChip(this)" type="button">Will my crop make profit?</button>
+      <button class="cb-chip" onclick="cbChip(this)" type="button">Best crop for my soil</button>
+      <button class="cb-chip" onclick="cbChip(this)" type="button">Latest rice mandi prices</button>
+    </div>
+  </div>
+  <div id="cb-bar">
+    <textarea id="cb-input" rows="1" placeholder="Ask Rukmini..." onkeydown="cbKey(event)"></textarea>
+    <button id="cb-mic" onclick="cbMic()" title="Voice input" type="button">Mic</button>
+    <button id="cb-send" onclick="cbSend()" title="Send" type="button">➤</button>
+  </div>
+</div>
+
+<script>
+const state = {
+  lang: 'English',
+  translations: {},
+  langs: [],
+  location: null,
+  weather: null,
+  mspData: null,
+  accuracies: null,
+  modelEvaluation: null,
+};
+
+const API = (path) => path;
+
+async function get(path, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const r = await fetch(API(path), { signal: controller.signal });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data?.error || `Request failed (${r.status})`);
+    return data;
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('The request took too long. Please try again.');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+async function post(path, body, timeoutMs = 60000) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const r = await fetch(API(path), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    return await r.json();
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('The request took too long. Please try again.');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function tr(key) {
+  const d = state.translations[state.lang] || state.translations['English'] || {};
+  return d[key] || (state.translations['English'] || {})[key] || key;
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString('en-IN');
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+for (const id of ['soilSeasonStart', 'soilSeasonEnd']) {
+  const select = document.getElementById(id);
+  if (select) select.innerHTML = '<option value="">Choose month</option>' + MONTH_NAMES.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+}
+
+function seasonalClimate(normals, startMonth, endMonth) {
+  const start = Number(startMonth), end = Number(endMonth);
+  if (!normals?.monthly || !start || !end) return null;
+  const monthIds = [];
+  let current = start;
+  for (let count = 0; count < 12; count++) {
+    monthIds.push(current);
+    if (current === end) break;
+    current = current % 12 + 1;
+  }
+  if (monthIds.length > 12 || monthIds.at(-1) !== end) return null;
+  const selected = monthIds.map(m => normals.monthly[MONTH_NAMES[m - 1]]);
+  const mean = (key, weightKey) => {
+    const valid = selected.filter(v => Number.isFinite(Number(v?.[key])) && Number(v?.[weightKey]) > 0);
+    const weight = valid.reduce((sum, v) => sum + Number(v[weightKey]), 0);
+    return weight ? valid.reduce((sum, v) => sum + Number(v[key]) * Number(v[weightKey]), 0) / weight : null;
+  };
+  const temperature = mean('avg_temp', 'temp_days');
+  const humidity = mean('avg_humidity', 'humidity_days');
+  return temperature === null || humidity === null ? null : { temperature, humidity, months: monthIds.map(m => MONTH_NAMES[m - 1]) };
+}
+
+const ALL_CROPS_LIST = [
+  ['rice','Rice'],['maize','Maize'],['wheat','Wheat'],
+  ['jowar','Jowar (Sorghum)'],['bajra','Bajra (Pearl Millet)'],
+  ['cotton','Cotton'],['sugarcane','Sugarcane'],['jute','Jute'],
+  ['groundnut','Groundnut'],['soybean','Soybean'],['mustard','Mustard'],['sunflower','Sunflower'],
+  ['chickpea','Chickpea'],['lentil','Lentil'],['pigeonpeas','Pigeonpeas'],
+  ['mungbean','Mungbean'],['blackgram','Black Gram'],
+  ['banana','Banana'],['coffee','Coffee'],['coconut','Coconut'],
+  ['mango','Mango'],['papaya','Papaya'],['orange','Orange'],['grapes','Grapes'],
+  ['tomato','Tomato'],['onion','Onion'],['turmeric','Turmeric'],
+  ['chili','Chili'],['watermelon','Watermelon'],['kidneybeans','Kidney Beans'],
+  ['mothbeans','Moth Beans'],['apple','Apple'],['pomegranate','Pomegranate'],['muskmelon','Muskmelon'],
+];
+
+function applyTranslations() {
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const k = el.getAttribute('data-key');
+    if (k) el.textContent = tr(k);
+  });
+  const sel = document.getElementById('cropSelect');
+  if (sel) {
+    sel.innerHTML = ALL_CROPS_LIST.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+  }
+}
+
+const SECTION_TITLES = {
+  home: 'Annapurna AI',
+  rukmini: 'Rukmini Assistant',
+  twin: 'My Farm Twin',
+  location: 'Choose Location',
+  weather: 'Weather Advisory',
+  profit: 'Profitability Checker',
+  soil: 'Soil & Crop Prediction',
+  msp: 'MSP Trends',
+  pricepred: 'Live Mandi Prices',
+  models: 'Model Evaluation',
+  settings: 'Settings',
+};
+
+function navigate(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const sec = document.getElementById(`sec-${id}`);
+  const nav = document.querySelector(`.nav-item[data-section="${id}"]`);
+  if (sec) sec.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.removeAttribute('aria-current'));
+  if (nav) { nav.classList.add('active'); nav.setAttribute('aria-current', 'page'); }
+  document.getElementById('topbarTitle').textContent = SECTION_TITLES[id] || 'Annapurna AI';
+
+  if (id === 'msp') renderMspChart();
+  if (id === 'weather') syncWeatherSection();
+  if (id === 'profit') syncProfitSection();
+  if (id === 'soil') syncSoilSection();
+  if (id === 'models') { renderModelAccuracy(); renderConfusionMatrix(); }
+  if (id === 'twin') loadTwinDashboard();
+  if (id === 'settings') loadSettings();
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigate(item.dataset.section));
+  item.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigate(item.dataset.section); }
+  });
+});
+document.querySelectorAll('.step').forEach(step => step.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); step.click(); }
+}));
+
+async function initTranslations() {
+  const d = await get('/api/translations');
+  state.translations = d.data;
+  state.langs = d.languages;
+  applyTranslations();
+}
+
+/* ── Location ── */
+document.getElementById('btnDetect').addEventListener('click', async () => {
+  const btn = document.getElementById('btnDetect');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner spinner-dark"></span> Detecting...`;
+  const res = await get('/api/detect-location').catch(() => null);
+  btn.disabled = false;
+  btn.innerHTML = `<i data-lucide="crosshair"></i> <span data-key="detect_btn">${tr('detect_btn')}</span>`;
+  if (window.lucide) lucide.createIcons();
+  const div = document.getElementById('detectResult');
+  if (res && res.city) {
+    div.innerHTML = `<div class="alert alert-success">${tr('detected_city')}: <strong>${escapeHtml(res.city)}</strong> — select from the suggestions below.</div>`;
+    await translateElement(div);
+    document.getElementById('searchInput').value = res.city;
+    triggerSearch(res.city);
+  } else {
+    div.innerHTML = `<div class="alert alert-danger">${tr('detect_failed')}</div>`;
+    await translateElement(div);
+  }
+});
+
+let searchTimer = null;
+const searchInput = document.getElementById('searchInput');
+const acList = document.getElementById('autocompleteList');
+
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => triggerSearch(searchInput.value), 350);
+});
+
+async function triggerSearch(q) {
+  const status = document.getElementById('locationSearchStatus');
+  if (!q || q.length < 3) {
+    acList.style.display = 'none';
+    status.textContent = q ? 'Enter at least 3 characters to search.' : '';
+    return;
+  }
+  status.textContent = 'Searching locations…';
+  let results;
+  try {
+    results = await get(`/api/geocode?q=${encodeURIComponent(q)}`);
+  } catch (error) {
+    acList.style.display = 'none';
+    status.textContent = `Location search failed: ${error.message}`;
+    return;
+  }
+  if (!Array.isArray(results)) {
+    acList.style.display = 'none';
+    status.textContent = results?.error || 'Location search is temporarily unavailable.';
+    return;
+  }
+  if (!results.length) {
+    acList.style.display = 'none';
+    status.textContent = 'No locations found. Try a nearby town, district, or state.';
+    return;
+  }
+  acList.style.display = 'block';
+  status.textContent = 'Choose the matching result below to set your location.';
+  acList.innerHTML = results.map((r, i) =>
+    `<div class="autocomplete-item" data-i="${i}">${highlightMatch(escapeHtml(r.label), q)}</div>`
+  ).join('');
+  acList.querySelectorAll('.autocomplete-item').forEach((el, i) => {
+    el.addEventListener('click', () => selectLocation(results[i]));
+  });
+}
+
+function highlightMatch(label, q) {
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return label.replace(re, '<strong>$1</strong>');
+}
+
+async function selectLocation(loc) {
+  state.location = loc;
+  state.weather = null;
+  searchInput.value = loc.label;
+  acList.style.display = 'none';
+  document.getElementById('locationSearchStatus').textContent = `Location selected: ${loc.label}`;
+  const locChip = document.getElementById('locationConfirmed');
+  locChip.innerHTML = `<div class="location-chip">Selected: ${escapeHtml(loc.label)}</div>`;
+  await translateElement(locChip);
+  syncWeatherSection();
+  syncProfitSection();
+  syncSoilSection();
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) acList.style.display = 'none';
+});
+
+/* ── Weather ── */
+function syncWeatherSection() {
+  const noLoc = document.getElementById('weatherNoLocation');
+  const ready = document.getElementById('weatherReady');
+  if (state.location) {
+    noLoc.style.display = 'none';
+    ready.style.display = 'block';
+  } else {
+    noLoc.style.display = 'block';
+    ready.style.display = 'none';
+  }
+}
+
+function syncSoilSection() {
+  const note = document.getElementById('soilClimateNote');
+  if (!note) return;
+  if (!state.location) {
+    note.textContent = 'Select your farm location, fetch local weather and choose planting months to calculate 10-year seasonal temperature and humidity averages.';
+    return;
+  }
+  if (!state.weather?.normals) {
+    note.textContent = `Selected location: ${state.location.label}. Fetch its weather data, then choose planting months to calculate 10-year seasonal temperature and humidity averages.`;
+    return;
+  }
+  const start = document.getElementById('soilSeasonStart').value;
+  const end = document.getElementById('soilSeasonEnd').value;
+  const season = seasonalClimate(state.weather.normals, start, end);
+  if (!season) {
+    note.textContent = 'Choose the planting start and end months. Local 10-year averages will be calculated for those months; enter planned-season rainfall separately.';
+    return;
+  }
+  note.textContent = `Using local 10-year averages for ${season.months.join('–')}: ${season.temperature.toFixed(1)}°C and ${season.humidity.toFixed(1)}% humidity. Enter expected rainfall for the planned crop season separately.`;
+}
+
+document.getElementById('soilSeasonStart').addEventListener('change', syncSoilSection);
+document.getElementById('soilSeasonEnd').addEventListener('change', syncSoilSection);
+
+document.getElementById('btnWeather').addEventListener('click', async () => {
+  const btn = document.getElementById('btnWeather');
+  const div = document.getElementById('weatherResult');
+  if (!state.location) {
+    div.innerHTML = '<div class="alert alert-warning" role="alert">Choose your farm location first in the Choose Location section.</div>';
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> ${tr('weather_loading')}`;
+  div.innerHTML = '<div class="alert alert-info" role="status" aria-live="polite">Fetching current weather and 10-year climate normals for this location. This can take several seconds.</div>';
+
+  try {
+    const { lat, lon, city: selectedCity } = state.location;
+    const city = selectedCity || 'Selected location';
+    const res = await get(`/api/weather?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&city=${encodeURIComponent(city)}`, 35000);
+    if (!res?.success || !res.current || !res.normals || !Array.isArray(res.advisory)) {
+      throw new Error(res?.error || 'Weather service returned incomplete data. Please try again.');
+    }
+
+    state.weather = res;
+    syncProfitSection();
+
+    const cur = res.current;
+    const norm = res.normals;
+    const month = new Date().toLocaleString('en', { month: 'long' });
+    const monthShort = new Date().toLocaleString('en', { month: 'short' });
+    const monthNorm = norm.monthly?.[monthShort] || {};
+
+    div.innerHTML = `
+    <div class="weather-strip">
+      <div>
+        <div class="weather-big">${escapeHtml(cur.temp)}°C</div>
+        <div class="weather-desc">${escapeHtml(cur.weather_desc)} — ${escapeHtml(city)}</div>
+      </div>
+      <div class="weather-stats-row">
+        <div class="weather-stat">
+          <div class="ws-value">${escapeHtml(cur.humidity)}%</div>
+          <div class="ws-label">${tr('humidity')}</div>
+        </div>
+        <div class="weather-stat">
+          <div class="ws-value">${escapeHtml(cur.rainfall_mm)} mm</div>
+          <div class="ws-label">${tr('rainfall')}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">${tr('climate_normal')} — ${month}</div>
+      <div class="metrics-grid">
+        <div class="metric-tile"><div class="label">${tr('avg_temp')}</div><div class="value">${monthNorm.avg_temp ?? 'N/A'}°C</div></div>
+        <div class="metric-tile"><div class="label">${tr('avg_humidity')}</div><div class="value">${monthNorm.avg_humidity ?? 'N/A'}%</div></div>
+        <div class="metric-tile"><div class="label">${tr('avg_rainfall')}</div><div class="value">${escapeHtml(monthNorm.avg_rainfall ?? 'N/A')} mm/day</div></div>
+        <div class="metric-tile"><div class="label">${tr('annual_rain')}</div><div class="value">${escapeHtml(norm.annual_rainfall_mm)} mm</div></div>
+        <div class="metric-tile"><div class="label">${tr('annual_temp')}</div><div class="value">${norm.annual_avg_temp}°C</div></div>
+        <div class="metric-tile"><div class="label">${tr('annual_humid')}</div><div class="value">${norm.annual_avg_humidity}%</div></div>
+      </div>
+    </div>
+
+    <div class="card card-accent">
+      <div class="section-title">${tr('advisory_header')}</div>
+      <div class="advisory-list">
+        ${res.advisory.map(msg => {
+          const cls = msg.startsWith('✅') ? 'advisory-ok' : 'advisory-warn';
+          return `<div class="advisory-msg ${cls}">${msg}</div>`;
+        }).join('')}
+      </div>
+    </div>
+    `;
+    await translateElement(div);
+  } catch (error) {
+    state.weather = null;
+    try { syncProfitSection(); } catch (_) {}
+    div.innerHTML = `<div class="alert alert-danger" role="alert">Weather advisory failed: ${escapeHtml(error.message || 'Unknown error')}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i data-lucide="cloud-sun"></i> <span data-key="weather_btn">${tr('weather_btn')}</span>`;
+    try { if (window.lucide) lucide.createIcons(); } catch (_) {}
+  }
+});
+
+/* ── MSP Chart ── */
+async function renderMspChart() {
+  if (!state.mspData) {
+    state.mspData = await get('/api/msp').catch(() => null);
+  }
+  if (!state.mspData) return;
+  drawMspChart(document.getElementById('mspFilter').value);
+}
+document.getElementById('mspFilter').addEventListener('change', () => {
+  drawMspChart(document.getElementById('mspFilter').value);
+});
+
+function drawMspChart(filter) {
+  const data = state.mspData;
+  if (!data) return;
+  const core = ['rice', 'wheat', 'maize', 'cotton', 'groundnut'];
+  const crops = filter === 'all' ? core.filter(k => data[k]) : (data[filter] ? [filter] : []);
+  const palette = ['#3A6B35', '#5B8FB9', '#E8830A', '#7B4F2E', '#C0392B'];
+
+  const traces = crops.map((c, idx) => ({
+    x: Object.keys(data[c]).map(Number),
+    y: Object.values(data[c]),
+    mode: 'lines+markers',
+    name: c.charAt(0).toUpperCase() + c.slice(1),
+    line: { color: palette[idx % palette.length], width: 2.5 },
+    marker: { size: 7 },
+    hovertemplate: `<b>${c}</b><br>Marketing-season start: %{x}<br>Support price: ₹%{y}/q${c === 'sugarcane' ? ' FRP' : ''}<extra></extra>`,
+  }));
+
+  Plotly.newPlot('mspChart', traces, {
+    xaxis: { title: 'Marketing-season start year', dtick: 1, gridcolor: '#f0e8df' },
+    yaxis: { title: 'Support price (₹/quintal)', gridcolor: '#f0e8df' },
+    legend: { orientation: 'h', y: 1.08 },
+    margin: { l: 60, r: 20, t: 36, b: 50 },
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    hovermode: 'x unified',
+    font: { family: 'Plus Jakarta Sans, sans-serif', size: 12 },
+  }, { responsive: true, displayModeBar: false });
+}
+
+/* ── Profitability ── */
+function syncProfitSection() {
+  const warn = document.getElementById('profitNoWeather');
+  warn.style.display = state.weather ? 'none' : 'block';
+}
+
+document.getElementById('btnProfit').addEventListener('click', async () => {
+  const btn = document.getElementById('btnProfit');
+  const div = document.getElementById('profitResult');
+  const land = Number(document.getElementById('landInput').value);
+  const budget = Number(document.getElementById('budgetInput').value);
+  const crop = document.getElementById('cropSelect').value;
+  if (!Number.isFinite(land) || land < 0.5 || land > 100) {
+    div.innerHTML = '<div class="alert alert-danger" role="alert">Enter land size from 0.5 to 100 acres.</div>';
+    return;
+  }
+  if (!Number.isFinite(budget) || budget <= 0) {
+    div.innerHTML = '<div class="alert alert-danger" role="alert">Budget must be greater than ₹0. No estimate was calculated.</div>';
+    return;
+  }
+  if (!state.weather?.normals || !Number.isFinite(Number(state.weather.normals.annual_rainfall_mm))) {
+    div.innerHTML = '<div class="alert alert-warning" role="alert">Fetch local weather first. A default rainfall value would make this estimate misleading.</div>';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Calculating...`;
+  div.innerHTML = '<div class="alert alert-info" role="status">Calculating this illustrative scenario…</div>';
+  const rainfall = Number(state.weather.normals.annual_rainfall_mm) / 10;
+
+  const res = await post('/api/profit', { crop, land, budget, rainfall, lang: state.lang })
+    .catch(error => ({ error: error.message || 'Could not reach the profitability service.' }));
+  btn.disabled = false;
+  btn.innerHTML = `<i data-lucide="calculator"></i> <span>${tr('check_btn')}</span>`;
+  if (window.lucide) lucide.createIcons();
+
+  if (!res || res.error) {
+    div.innerHTML = `<div class="alert alert-danger" role="alert">${escapeHtml(res?.error || 'Error fetching result')}</div>`;
+    return;
+  }
+
+  const decisionClass = res.decision.includes('✅')
+    ? 'decision-green' : res.decision.includes('⚠️')
+    ? 'decision-amber' : 'decision-red';
+
+  div.innerHTML = `
+    <div class="decision-banner ${decisionClass}">${escapeHtml(res.decision)}</div>
+    <p class="form-hint">Illustrative scenario using fixed reference costs, yields and prices. These are not live mandi quotes or guaranteed farm outcomes. Yield and revenue show the scenario if fully funded.</p>
+    <div class="metrics-grid">
+      <div class="metric-tile"><div class="label">Total Cost</div><div class="value">₹${fmt(res.cost)}</div></div>
+      <div class="metric-tile"><div class="label">Illustrative Yield</div><div class="value">${res.yield} ${crop === 'sugarcane' ? 't' : 'qtl'}</div></div>
+      <div class="metric-tile"><div class="label">Revenue</div><div class="value">₹${fmt(res.revenue)}</div></div>
+      <div class="metric-tile"><div class="label">Scenario Net</div><div class="value">₹${fmt(res.profit)}</div></div>
+      <div class="metric-tile"><div class="label">50% Revenue Scenario</div><div class="value">₹${fmt(res.revenue_half_scenario)}</div></div>
+      <div class="metric-tile"><div class="label">Risk Level</div>
+        <div class="value"><span class="badge ${res.risk==='Low'?'badge-green':res.risk==='Medium'?'badge-amber':'badge-red'}">${res.risk}</span></div>
+      </div>
+    </div>
+    <div class="alert alert-info">${res.best_crop_label
+      ? `${tr('best_crop_msg')}: <strong>${escapeHtml(res.best_crop_label)}</strong> — best illustrative risk-adjusted scenario among crops whose estimated cost fits this budget (₹${fmt(res.best_score)}).`
+      : 'No crop in this comparison has an estimated cost within the entered budget.'}</div>
+    ${res.msp_crop && Object.keys(res.msp_crop).length ? `
+    <div class="card">
+      <div class="section-title">Government support-price trend — ${crop.charAt(0).toUpperCase() + crop.slice(1)}</div>
+      <div class="chart-box"><div id="profitMspChart" style="height:260px"></div></div>
+    </div>` : ''}
+  `;
+  await translateElement(div);
+
+  if (res.msp_crop && Object.keys(res.msp_crop).length) {
+    Plotly.newPlot('profitMspChart', [{
+      x: Object.keys(res.msp_crop).map(Number),
+      y: Object.values(res.msp_crop),
+      mode: 'lines+markers',
+      line: { color: '#3A6B35', width: 2.5 },
+      marker: { size: 7, color: '#5A9E4F' },
+      hovertemplate: `Support price: ₹%{y}/q${crop === 'sugarcane' ? ' FRP' : ''}<extra></extra>`,
+    }], {
+      xaxis: { title: 'Year', dtick: 1, gridcolor: '#f0e8df' },
+      yaxis: { title: '₹/quintal', gridcolor: '#f0e8df' },
+      margin: { l: 55, r: 20, t: 20, b: 45 },
+      plot_bgcolor: 'rgba(0,0,0,0)', paper_bgcolor: 'rgba(0,0,0,0)',
+      font: { family: 'Plus Jakarta Sans, sans-serif', size: 11 },
+    }, { responsive: true, displayModeBar: false });
+  }
+});
+
+/* ── Soil & Crop Prediction ── */
+document.getElementById('btnSoilFull').addEventListener('click', async () => {
+  const btn = document.getElementById('btnSoilFull');
+  const result = document.getElementById('predictResult');
+  if (!state.weather?.normals) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Fetch local weather first so the model can use local temperature and humidity.</div>';
+    return;
+  }
+  const normals = state.weather.normals;
+  const season = seasonalClimate(normals, document.getElementById('soilSeasonStart').value, document.getElementById('soilSeasonEnd').value);
+  if (!season) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Select a valid planting season. Temperature and humidity need local 10-year averages for those months.</div>';
+    return;
+  }
+  const measuredIds = ['soilN', 'soilP', 'soilK', 'soilPh', 'soilRainfall'];
+  if (measuredIds.some(id => document.getElementById(id).value.trim() === '')) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Enter measured soil N, P, K, pH and planned-season rainfall.</div>';
+    return;
+  }
+  const rainfall = Number(document.getElementById('soilRainfall').value);
+  if (!Number.isFinite(rainfall) || rainfall < 20.2 || rainfall > 298.6) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Enter planned-season rainfall within the model training range of 20.2–298.6 mm.</div>';
+    return;
+  }
+  const land = Number(document.getElementById('soilLand').value);
+  const budget = Number(document.getElementById('soilBudget').value);
+  if (!Number.isFinite(land) || land < 0.5 || land > 100) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Enter land size from 0.5 to 100 acres.</div>';
+    return;
+  }
+  if (!Number.isFinite(budget) || budget <= 0) {
+    result.innerHTML = '<div class="alert alert-warning" role="alert">Budget must be greater than ₹0. No estimate was calculated.</div>';
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+  const payload = {
+    N: Number(document.getElementById('soilN').value), P: Number(document.getElementById('soilP').value),
+    K: Number(document.getElementById('soilK').value), ph: Number(document.getElementById('soilPh').value),
+    land, budget,
+    temperature: Number(season.temperature.toFixed(2)), humidity: Number(season.humidity.toFixed(2)), rainfall,
+    profit_rainfall: Number(normals.annual_rainfall_mm) / 10, lang: state.lang
+  };
+  try {
+    const res = await post('/api/soil-recommend', payload);
+    if (!res.recommendations) throw new Error(res.error || 'Recommendation failed.');
+    const recs = [...res.recommendations].sort((a, b) => b.model_score - a.model_score);
+    result.innerHTML = `<div class="card"><div class="section-title">Crop matches ranked by model score</div>
+      <p class="form-hint">Model score is a Random Forest vote share for this benchmark label, not a calibrated probability or guarantee of field success. Inputs are checked against nearby examples in the benchmark; the Kaggle data has no farm locations or observed crop outcomes. Temperature and humidity use fetched local 10-year averages for ${season.months.join('–')}. Rainfall is the planned season amount.</p>
+      <p class="form-hint">Cost, profit and risk columns are illustrative estimates from fixed assumptions; they do not use live mandi prices. Profit figures assume the full estimated cost is funded.</p>
+      <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Crop</th><th>Model score</th><th>Illustrative cost</th><th>Illustrative profit</th><th>Budget fit</th><th>Scenario risk</th></tr></thead>
+      <tbody>${recs.map(r => `<tr><td style="font-weight:600;text-transform:capitalize">${escapeHtml(r.label || r.crop)}</td><td>${r.model_score}%</td><td>₹${fmt(r.cost)}</td><td>₹${fmt(r.profit)}</td><td>${r.affordable ? 'Within budget' : 'Over budget'}</td><td>${escapeHtml(r.risk)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="form-hint">Holdout accuracy ${Math.round(res.model_metrics.accuracy*10000)/100}% · balanced accuracy ${Math.round(res.model_metrics.balanced_accuracy*10000)/100}% · macro F1 ${Math.round(res.model_metrics.macro_f1*10000)/100}%</p></div>`;
+    if (window.lucide) lucide.createIcons();
+  } catch (error) {
+    result.innerHTML = `<div class="alert alert-danger" role="alert">${escapeHtml(error.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="flask-conical"></i> Recommend crops';
+    if (window.lucide) lucide.createIcons();
+  }
+});
+
+/* ── Model Accuracy ── */
+async function renderModelAccuracy() {
+  if (!state.accuracies) {
+    state.accuracies = await get('/api/accuracies').catch(() => null);
+  }
+  if (!state.accuracies) return;
+  const params = { N: 'Nitrogen (N)', P: 'Phosphorus (P)', K: 'Potassium (K)', ph: 'pH' };
+  const html = Object.entries(state.accuracies).map(([k, v]) => `
+    <div class="acc-chip"><div class="param">${params[k] || k}</div><div class="pct">${v}%</div></div>
+  `).join('');
+  document.getElementById('modelAccCards').innerHTML = html;
+  document.getElementById('soilAccuracy').innerHTML = html;
+}
+
+async function renderConfusionMatrix() {
+  const target = document.getElementById('confusionMatrixChart');
+  try {
+    if (!state.modelEvaluation) state.modelEvaluation = await get('/api/model-evaluation');
+    const { classes, confusion_matrix: matrix } = state.modelEvaluation;
+    if (!Array.isArray(classes) || !Array.isArray(matrix) || matrix.length !== classes.length ||
+        matrix.some(row => !Array.isArray(row) || row.length !== classes.length)) {
+      throw new Error('The model evaluation response has an invalid confusion matrix.');
+    }
+    const labels = classes.map(label => String(label).replace(/^./, char => char.toUpperCase()));
+    await Plotly.newPlot(target, [{
+      type: 'heatmap', x: labels, y: labels, z: matrix,
+      colorscale: [[0, '#fffaf3'], [1, '#3a6b35']],
+      colorbar: { title: 'Test rows' },
+      hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Rows: %{z}<extra></extra>',
+      xgap: 1, ygap: 1,
+    }], {
+      xaxis: { title: 'Predicted crop', side: 'bottom', tickangle: -45, automargin: true },
+      yaxis: { title: 'Actual crop', autorange: 'reversed', automargin: true },
+      margin: { l: 105, r: 30, t: 20, b: 120 },
+      plot_bgcolor: '#fffaf3', paper_bgcolor: 'rgba(0,0,0,0)',
+      font: { family: 'Plus Jakarta Sans, sans-serif', size: 10 },
+    }, { responsive: true, displayModeBar: false });
+  } catch (error) {
+    target.innerHTML = `<div class="alert alert-danger" role="alert">Could not load the holdout confusion matrix: ${escapeHtml(error.message || 'Unknown error')}</div>`;
+  }
+}
+
+/* ── Boot ── */
+(async () => {
+  await initTranslations();
+  get('/api/msp').then(d => { state.mspData = d; });
+  renderModelAccuracy();
+  requestAnimationFrame(() => requestAnimationFrame(() => buildSnapshot()));
+})();
+
+/* ── Live mandi prices ── */
+let latestMandiRows = [];
+let latestMandiCommodity = '';
+document.getElementById('btnPricePredict').addEventListener('click', async () => {
+  const btn = document.getElementById('btnPricePredict');
+  const status = document.getElementById('ppStatus');
+  const result = document.getElementById('ppResult');
+  btn.disabled = true;
+  status.textContent = 'Fetching latest available market entries…';
+  result.innerHTML = '';
+  document.getElementById('ppForecastControls').hidden = true;
+  document.getElementById('ppForecastResult').innerHTML = '';
+  document.getElementById('ppForecastStatus').textContent = '';
+  try {
+    const commodity = document.getElementById('ppCrop').value;
+    const stateName = document.getElementById('ppState').value;
+    const marketName = document.getElementById('ppMarket').value.trim();
+    const query = new URLSearchParams({ commodity });
+    if (stateName) query.set('state', stateName);
+    if (marketName) query.set('market', marketName);
+    const response = await get(`/api/mandi-prices?${query.toString()}`);
+    if (!response.records) throw new Error(response.error || 'Could not load mandi prices.');
+    if (!response.records.length) {
+      latestMandiRows = [];
+      status.textContent = response.message || 'No recent matching mandi entries were returned.';
+      return;
+    }
+    latestMandiRows = response.records;
+    latestMandiCommodity = commodity;
+    const markets = [...new Map(response.records
+      .filter(r => r.market && r.district && r.state)
+      .map(r => [`${r.state}\u0000${r.district}\u0000${r.market}`, {
+        market: r.market, district: r.district, state: r.state,
+      }])).values()];
+    const marketSelect = document.getElementById('ppForecastMarket');
+    marketSelect.innerHTML = '<option value="">Choose a mandi…</option>' + markets.map((m, i) =>
+      `<option value="${i}">${escapeHtml(m.market)} — ${escapeHtml(m.district)}, ${escapeHtml(m.state)}</option>`
+    ).join('');
+    marketSelect.dataset.markets = JSON.stringify(markets);
+    document.getElementById('ppForecastControls').hidden = markets.length === 0;
+    const refreshed = response.source_retrieved_at ? new Date(response.source_retrieved_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'not reported';
+    status.textContent = `Source: ${response.source}. Latest arrival date: ${response.latest_date || 'not reported'}. Feed last refreshed: ${refreshed}. Prices in ₹ per quintal.`;
+    result.innerHTML = `<div class="card"><div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Date</th><th>Market</th><th>District</th><th>State</th><th>Variety</th><th>Min ₹/q</th><th>Modal ₹/q</th><th>Max ₹/q</th></tr></thead><tbody>${response.records.map(r => `<tr><td>${escapeHtml(r.date || '—')}</td><td>${escapeHtml(r.market || '—')}</td><td>${escapeHtml(r.district || '—')}</td><td>${escapeHtml(r.state || '—')}</td><td>${escapeHtml(r.variety || '—')}</td><td>${escapeHtml(r.min_price || '—')}</td><td style="font-weight:700">${escapeHtml(r.modal_price || '—')}</td><td>${escapeHtml(r.max_price || '—')}</td></tr>`).join('')}</tbody></table></div><p class="form-hint">Daily wholesale market observations can be delayed and vary by variety, grade and transaction volume. Check the market before making a sale decision.</p></div>`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('btnMandiForecast').addEventListener('click', async () => {
+  const button = document.getElementById('btnMandiForecast');
+  const status = document.getElementById('ppForecastStatus');
+  const result = document.getElementById('ppForecastResult');
+  const select = document.getElementById('ppForecastMarket');
+  const marketList = JSON.parse(select.dataset.markets || '[]');
+  const market = select.value === '' ? null : marketList[Number(select.value)];
+  const quantity = Number(document.getElementById('ppForecastQuantity').value);
+  result.innerHTML = '';
+  if (!market) { status.textContent = 'Choose a mandi from the live results first.'; return; }
+  if (!Number.isFinite(quantity) || quantity <= 0) { status.textContent = 'Enter a positive quantity in quintals.'; return; }
+  button.disabled = true;
+  status.textContent = 'Loading up to four years of official monthly mandi prices and checking the forecast against past months. This can take up to two minutes.';
+  try {
+    const payload = {
+      commodity: latestMandiCommodity, market: market.market, district: market.district,
+      state: market.state, quantity_quintals: quantity,
+    };
+    let data = await post('/api/mandi-forecast', payload, 125000);
+    if (data.pending && data.history_token) {
+      status.textContent = `${data.message} Checking the forecast against past market prices…`;
+      data = await post('/api/mandi-forecast', { ...payload, history_token: data.history_token }, 125000);
+    }
+    if (data.error) throw new Error(data.error);
+    if (!Array.isArray(data.forecast) || data.forecast.length !== 6) {
+      throw new Error('The provider did not return a complete six-month forecast.');
+    }
+    const rupees = value => `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(value)}`;
+    const bt = data.backtest;
+    status.textContent = `Walk-forward check: ${bt.model_mape_percent}% average absolute percentage error across ${Math.min(...bt.origin_count_per_horizon)} tests per month; ${bt.baseline_improvement_percent}% lower MAE than holding the latest observed price constant.`;
+    result.innerHTML = `<div class="card"><div class="section-title">${escapeHtml(data.commodity)} — ${escapeHtml(data.market)}, ${escapeHtml(market.district)}, ${escapeHtml(market.state)}</div><p class="form-hint">Projected monthly modal price in ₹ per quintal. Gross values multiply that price by your entered ${escapeHtml(quantity)} quintals; they exclude transport, fees, storage and other costs.</p><div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Month</th><th>Projected modal price (₹/q)</th><th>Gross value for ${escapeHtml(quantity)} q</th></tr></thead><tbody>${data.forecast.map(row => `<tr><td>${escapeHtml(row.month)}</td><td style="font-weight:700">${rupees(row.price_per_quintal)}</td><td>${rupees(row.estimated_gross_value)}</td></tr>`).join('')}</tbody></table></div><p class="form-hint">History used: ${escapeHtml(data.history.observed_months)} observed months (${escapeHtml(data.history.from)} to ${escapeHtml(data.history.through)}). Backtest baseline MAE ₹${escapeHtml(bt.baseline_mae)}/q; model MAE ₹${escapeHtml(bt.model_mae)}/q. ${escapeHtml(data.disclaimer)}</p></div>`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* ═══════════════════════════════════════════════════
+   LIVE TRANSLATION ENGINE
+═══════════════════════════════════════════════════ */
+const LANG_CFG = {
+  en: { label: 'English', flag: 'EN', mymemory: 'en', libre: 'en' },
+  hi: { label: 'हिंदी',   flag: 'HI', mymemory: 'hi-IN', libre: 'hi' },
+  kn: { label: 'ಕನ್ನಡ',  flag: 'KN', mymemory: 'kn', libre: 'kn' },
+  ta: { label: 'தமிழ்',   flag: 'TA', mymemory: 'ta-IN', libre: 'ta' },
+  te: { label: 'తెలుగు',  flag: 'TE', mymemory: 'te', libre: 'te' },
+  ml: { label: 'മലയാളം', flag: 'ML', mymemory: 'ml', libre: 'ml' },
+};
+
+let SNAPSHOT = [];
+let currentLang = 'en';
+const SKIP = new Set(['SCRIPT','STYLE','NOSCRIPT','HEAD','SVG','PATH','INPUT','TEXTAREA','SELECT','OPTION','CANVAS']);
+const SKIP_CLASSES = ['lang-picker','lang-btn','lang-dropdown','lang-option'];
+
+function buildSnapshot() {
+  SNAPSHOT = [];
+  function walk(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const raw = node.textContent, trimmed = raw.trim();
+      if (trimmed.length >= 3 && /[a-zA-Z]{2,}/.test(trimmed)) SNAPSHOT.push({ node, original: raw });
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      if (SKIP.has(node.tagName)) return;
+      if (node.classList && SKIP_CLASSES.some(c => node.classList.contains(c))) return;
+      node.childNodes.forEach(walk);
+    }
+  }
+  walk(document.body);
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el => {
+    const orig = el.placeholder.trim();
+    if (orig.length >= 3 && /[a-zA-Z]{2,}/.test(orig)) el.dataset.origPlaceholder = orig;
+  });
+}
+
+const TX_CACHE = {};
+async function fetchTranslationJson(url, timeoutMs = 4000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Translation request failed (${response.status})`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function translationsWithin(texts, lang, timeoutMs = 20000) {
+  let timer;
+  try {
+    return await Promise.race([
+      txBatch(texts, lang),
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), timeoutMs); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function txMyMemory(text, mmCode) {
+  try {
+    const d = await fetchTranslationJson(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${mmCode}`);
+    const out = d?.responseData?.translatedText || '';
+    if (!out || out === text.toUpperCase() || out.startsWith('PLEASE SELECT') || out.startsWith('MYMEMORY') || out === text || out.length > text.length * 8) return null;
+    return out;
+  } catch { return null; }
+}
+async function txGoogle(text, libreCode) {
+  try {
+    const d = await fetchTranslationJson(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${libreCode}&dt=t&q=${encodeURIComponent(text)}`);
+    const out = d?.[0]?.map(x => x?.[0]).filter(Boolean).join('') || '';
+    return (!out || out === text) ? null : out;
+  } catch { return null; }
+}
+async function txOne(text, langKey) {
+  const cfg = LANG_CFG[langKey];
+  const cacheKey = `${cfg.mymemory}|${text}`;
+  if (TX_CACHE[cacheKey] !== undefined) return TX_CACHE[cacheKey];
+  let result = await txMyMemory(text, cfg.mymemory);
+  if (!result) result = await txGoogle(text, cfg.libre);
+  if (!result) result = text;
+  TX_CACHE[cacheKey] = result;
+  return result;
+}
+async function txBatch(texts, langKey) {
+  const CHUNK = 6, results = [];
+  for (let i = 0; i < texts.length; i += CHUNK) {
+    const done = await Promise.all(texts.slice(i, i + CHUNK).map(t => txOne(t, langKey)));
+    results.push(...done);
+    if (i + CHUNK < texts.length) await new Promise(r => setTimeout(r, 100));
+  }
+  return results;
+}
+function showOverlay(label) {
+  let el = document.getElementById('txOverlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'txOverlay'; el.className = 'translating-overlay';
+    el.innerHTML = `<div class="translating-box"><div class="t-spinner"></div><p id="txMsg"></p></div>`;
+    document.body.appendChild(el);
+  }
+  document.getElementById('txMsg').textContent = `Translating to ${label}...`;
+  el.style.display = 'flex';
+}
+function hideOverlay() {
+  const el = document.getElementById('txOverlay');
+  if (el) el.style.display = 'none';
+}
+function restoreEnglish() {
+  SNAPSHOT.forEach(({ node, original }) => { node.textContent = original; });
+  document.querySelectorAll('[data-orig-placeholder]').forEach(el => { el.placeholder = el.dataset.origPlaceholder; });
+}
+async function applyTranslation(lang) {
+  const cfg = LANG_CFG[lang];
+  if (!cfg) return;
+  restoreEnglish();
+  if (lang === 'en') return;
+  showOverlay(cfg.label);
+  try {
+    const unique = [...new Set(SNAPSHOT.map(s => s.original.trim()))].filter(t => t.length >= 3 && /[a-zA-Z]{2,}/.test(t));
+    const translated = await translationsWithin(unique, lang);
+    if (!translated || currentLang !== lang) return;
+    const map = {};
+    unique.forEach((t, i) => { map[t] = translated[i]; });
+    SNAPSHOT.forEach(({ node, original }) => {
+      const trimmed = original.trim(), tx = map[trimmed];
+      if (tx && tx !== trimmed) {
+        const lead = original.match(/^\s*/)[0], tail = original.match(/\s*$/)[0];
+        node.textContent = lead + tx + tail;
+      }
+    });
+  } finally { hideOverlay(); }
+}
+
+const langBtn = document.getElementById('langBtn');
+const langDropdown = document.getElementById('langDropdown');
+const langBtnLabel = document.getElementById('langBtnLabel');
+
+langBtn.addEventListener('click', e => { e.stopPropagation(); langDropdown.classList.toggle('open'); });
+document.querySelectorAll('.lang-option').forEach(opt => {
+  opt.addEventListener('click', async () => {
+    const { lang, flag, label } = opt.dataset;
+    langBtn.querySelector('.flag').textContent = flag;
+    langBtnLabel.textContent = label;
+    document.querySelectorAll('.lang-option').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+    langDropdown.classList.remove('open');
+    if (lang === currentLang) return;
+    currentLang = lang;
+    await applyTranslation(lang);
+  });
+});
+document.addEventListener('click', e => { if (!e.target.closest('.lang-picker')) langDropdown.classList.remove('open'); });
+
+async function translateElement(container) {
+  if (currentLang === 'en' || !container) return;
+  const newNodes = [];
+  function walkNew(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const raw = node.textContent, trimmed = raw.trim();
+      if (trimmed.length >= 3 && /[a-zA-Z]{2,}/.test(trimmed)) {
+        SNAPSHOT.push({ node, original: raw });
+        newNodes.push({ node, original: raw });
+      }
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      if (SKIP.has(node.tagName)) return;
+      if (node.classList && SKIP_CLASSES.some(c => node.classList.contains(c))) return;
+      node.childNodes.forEach(walkNew);
+    }
+  }
+  walkNew(container);
+  if (!newNodes.length) return;
+  const unique = [...new Set(newNodes.map(s => s.original.trim()))].filter(t => t.length >= 3 && /[a-zA-Z]{2,}/.test(t));
+  const lang = currentLang;
+  const translated = await translationsWithin(unique, lang, 12000);
+  if (!translated || currentLang !== lang) return;
+  const map = {};
+  unique.forEach((t, i) => { map[t] = translated[i]; });
+  newNodes.forEach(({ node, original }) => {
+    const trimmed = original.trim(), tx = map[trimmed];
+    if (tx && tx !== trimmed) {
+      const lead = original.match(/^\s*/)[0], tail = original.match(/\s*$/)[0];
+      node.textContent = lead + tx + tail;
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   CHATBOT + AUDIO + VOICE
+═══════════════════════════════════════════════════ */
+let cbOpen = false, cbTTS = false, cbHistory = [], cbRec = null, cbBusy = false;
+let rkHistory = [], rkBusy = false, rkTTS = false, rkRec = null;
+let __audioCtx = null, __audioSrc = null;
+
+function cbCurrentLang() {
+  const active = document.querySelector('.lang-option.active');
+  if (!active) return 'English';
+  const map = { en: 'English', hi: 'Hindi', ta: 'Tamil', te: 'Telugu', ml: 'Malayalam', kn: 'Kannada' };
+  return map[active.dataset.lang] || 'English';
+}
+function rkCurrentLang() {
+  const picked = cbCurrentLang();
+  if (picked !== 'English') return picked;
+  return (window.__currentUser && window.__currentUser.lang) || 'English';
+}
+
+function cbToggle() {
+  cbOpen = !cbOpen;
+  document.getElementById('cb-panel').classList.toggle('open', cbOpen);
+  if (cbOpen) document.getElementById('cb-input').focus();
+}
+function cbToggleTTS() {
+  cbTTS = !cbTTS;
+  const btn = document.getElementById('cb-tts-toggle');
+  btn.classList.toggle('on', cbTTS);
+  btn.textContent = cbTTS ? 'Voice On' : 'Voice';
+  if (cbTTS) _unlockAudio();
+}
+function rkToggleTTS() {
+  rkTTS = !rkTTS;
+  const btn = document.getElementById('rk-tts-toggle');
+  if (btn) { btn.textContent = rkTTS ? 'Voice On' : 'Voice'; btn.classList.toggle('on', rkTTS); }
+  if (rkTTS) _unlockAudio();
+}
+function cbKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); cbSend(); } }
+function rkKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); rkSend(); } }
+
+function cbChip(btn) {
+  const chips = document.getElementById('cb-chips'); if (chips) chips.remove();
+  document.getElementById('cb-input').value = btn.textContent.trim();
+  cbSend();
+}
+function rkChip(btn) {
+  const chips = document.getElementById('rk-chips'); if (chips) chips.remove();
+  document.getElementById('rk-input').value = btn.textContent.trim();
+  rkSend();
+}
+
+function cbRenderMarkdown(text) {
+  let s = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  s = s.replace(/```[\s\S]*?```/g, m => `<pre><code>${m.replace(/^```[^\n]*\n?/,'').replace(/```$/,'').trim()}</code></pre>`);
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(?<!\w)\*([^*\n]+)\*(?!\w)/g, '<em>$1</em>');
+  s = s.replace(/^###\s+(.+)$/gm, '<h4 class="cb-h">$1</h4>');
+  s = s.replace(/^##\s+(.+)$/gm, '<h3 class="cb-h">$1</h3>');
+  s = s.replace(/^#\s+(.+)$/gm, '<h2 class="cb-h">$1</h2>');
+  s = s.replace(/^---+$/gm, '<hr class="cb-hr">');
+  s = s.replace(/^(\d+)\.\s+(.+)$/gm, '<li class="cb-li-num" data-n="$1">$2</li>');
+  s = s.replace(/(<li class="cb-li-num".*?<\/li>)+/gs, m => `<ol class="cb-ol">${m}</ol>`);
+  s = s.replace(/^[•\-\*]\s+(.+)$/gm, '<li class="cb-li">$1</li>');
+  s = s.replace(/(<li class="cb-li">.*?<\/li>)+/gs, m => `<ul class="cb-ul">${m}</ul>`);
+  return s.split(/\n{2,}/).map(b => {
+    b = b.trim();
+    if (!b) return '';
+    if (/^<(ul|ol|pre|h[2-4]|hr)/.test(b)) return b;
+    return '<p class="cb-p">' + b.replace(/\n/g, '<br>') + '</p>';
+  }).join('');
+}
+
+function cbStripMarkdown(text) {
+  return (text || '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')
+    .replace(/\*{1,3}(.+?)\*{1,3}/g, '$1')
+    .replace(/[#*_`~|\\]/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function _getAudioCtx() {
+  if (!__audioCtx) __audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return __audioCtx;
+}
+function _unlockAudio() {
+  const ctx = _getAudioCtx();
+  if (ctx.state === 'suspended') ctx.resume();
+}
+function _stopCurrentAudio() {
+  if (__audioSrc) { try { __audioSrc.stop(); } catch(_) {} __audioSrc = null; }
+  if (window.speechSynthesis && window.speechSynthesis.speaking) speechSynthesis.cancel();
+}
+async function _playWavB64(b64) {
+  const ctx = _getAudioCtx();
+  if (ctx.state === 'suspended') await ctx.resume();
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const audioBuf = await ctx.decodeAudioData(bytes.buffer.slice(0));
+  _stopCurrentAudio();
+  __audioSrc = ctx.createBufferSource();
+  __audioSrc.buffer = audioBuf;
+  __audioSrc.connect(ctx.destination);
+  return new Promise(resolve => { __audioSrc.onended = resolve; __audioSrc.start(0); });
+}
+function cbBrowserSpeak(text, lang) {
+  if (!window.speechSynthesis) return;
+  const voiceMap = { English:'en-IN', Hindi:'hi-IN', Tamil:'ta-IN', Telugu:'te-IN', Malayalam:'ml-IN', Kannada:'kn-IN' };
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = voiceMap[lang] || 'en-IN';
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+function appendChatMsg(containerId, cls, text, role) {
+  const msgs = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.className = `${cls} ${role}`;
+  if (role === 'bot') div.innerHTML = cbRenderMarkdown(text);
+  else div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function showTyping(containerId, cls, dotId) {
+  const msgs = document.getElementById(containerId);
+  const d = document.createElement('div');
+  d.className = cls; d.id = dotId;
+  d.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function hideTyping(dotId) {
+  const d = document.getElementById(dotId);
+  if (d) d.remove();
+}
+
+async function cbSend() {
+  if (cbBusy) return;
+  const inp = document.getElementById('cb-input');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  if (cbTTS) _unlockAudio();
+  inp.value = '';
+  appendChatMsg('cb-msgs', 'cb-msg', msg, 'user');
+  cbBusy = true;
+  showTyping('cb-msgs', 'cb-typing', 'cb-typing-dot');
+  try {
+    const data = await post('/api/chat', { message: msg, lang: cbCurrentLang(), history: cbHistory.slice(-10), tts: cbTTS });
+    hideTyping('cb-typing-dot');
+    const reply = data.reply || data.error || 'Sorry, something went wrong.';
+    appendChatMsg('cb-msgs', 'cb-msg', reply, 'bot');
+    cbHistory.push({ role: 'user', content: msg }, { role: 'assistant', content: reply });
+    if (cbHistory.length > 20) cbHistory = cbHistory.slice(-20);
+    if (cbTTS) {
+      const spokenReply = cbStripMarkdown(reply);
+      if (data.audio_base64) {
+        _stopCurrentAudio();
+        _playWavB64(data.audio_base64).catch(() => cbBrowserSpeak(spokenReply, cbCurrentLang()));
+      } else {
+        _stopCurrentAudio();
+        cbBrowserSpeak(spokenReply, cbCurrentLang());
+      }
+    }
+  } catch {
+    hideTyping('cb-typing-dot');
+    appendChatMsg('cb-msgs', 'cb-msg', 'Network error. Please try again.', 'bot');
+  }
+  cbBusy = false;
+}
+
+async function rkSend() {
+  if (rkBusy) return;
+  const inp = document.getElementById('rk-input');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  if (rkTTS) _unlockAudio();
+  inp.value = '';
+  appendChatMsg('rk-msgs', 'rk-msg', msg, 'user');
+  rkBusy = true;
+  showTyping('rk-msgs', 'rk-typing', 'rk-typing-dot');
+  try {
+    const data = await post('/api/chat', { message: msg, lang: rkCurrentLang(), history: rkHistory.slice(-10), tts: rkTTS });
+    hideTyping('rk-typing-dot');
+    const reply = data.reply || data.error || 'Sorry, something went wrong.';
+    appendChatMsg('rk-msgs', 'rk-msg', reply, 'bot');
+    rkHistory.push({ role: 'user', content: msg }, { role: 'assistant', content: reply });
+    if (rkHistory.length > 20) rkHistory = rkHistory.slice(-20);
+    if (rkTTS) {
+      const spokenReply = cbStripMarkdown(reply);
+      if (data.audio_base64) {
+        _stopCurrentAudio();
+        _playWavB64(data.audio_base64).catch(() => cbBrowserSpeak(spokenReply, rkCurrentLang()));
+      } else {
+        _stopCurrentAudio();
+        cbBrowserSpeak(spokenReply, rkCurrentLang());
+      }
+    }
+  } catch {
+    hideTyping('rk-typing-dot');
+    appendChatMsg('rk-msgs', 'rk-msg', 'Network error. Please try again.', 'bot');
+  }
+  rkBusy = false;
+}
+
+function startSpeech(targetInputId, btnId, langFn, sendFn, recRef) {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    alert('Voice input requires Chrome or Edge.');
+    return null;
+  }
+  if (recRef) { recRef.stop(); return null; }
+  const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SRec();
+  const langMap = { English:'en-IN', Hindi:'hi-IN', Tamil:'ta-IN', Telugu:'te-IN', Malayalam:'ml-IN', Kannada:'kn-IN' };
+  rec.lang = langMap[langFn()] || 'en-IN';
+  const btn = document.getElementById(btnId);
+  if (btn) btn.classList.add('listening');
+  rec.onresult = e => {
+    document.getElementById(targetInputId).value = e.results[0][0].transcript;
+    sendFn();
+  };
+  rec.onend = () => {
+    if (btn) btn.classList.remove('listening');
+    if (btnId === 'cb-mic') cbRec = null; else rkRec = null;
+  };
+  rec.start();
+  return rec;
+}
+function cbMic() { cbRec = startSpeech('cb-input', 'cb-mic', cbCurrentLang, cbSend, cbRec); }
+function rkMic() { rkRec = startSpeech('rk-input', 'rk-mic-btn', rkCurrentLang, rkSend, rkRec); }
+
+/* ═══════════════════════════════════════════════════
+   AUTH + TWIN + SETTINGS
+═══════════════════════════════════════════════════ */
+(async function () {
+  try {
+    const d = await get('/api/auth/me');
+    if (d.user) {
+      document.getElementById('login-link').style.display = 'none';
+      document.getElementById('user-name').textContent = d.user.name;
+      document.getElementById('logout-btn').style.display = 'inline-block';
+      window.__currentUser = d.user;
+    } else {
+      window.__currentUser = null;
+      document.getElementById('user-name').textContent = 'Guest';
+    }
+  } catch {}
+})();
+
+async function doLogout() {
+  await post('/api/auth/logout', {});
+  window.location.reload();
+}
+
+async function loadTwinDashboard() {
+  const notLoggedIn = document.getElementById('twinNotLoggedIn');
+  const dashboard = document.getElementById('twinDashboard');
+  if (!window.__currentUser) {
+    notLoggedIn.style.display = 'block';
+    dashboard.style.display = 'none';
+    return;
+  }
+  notLoggedIn.style.display = 'none';
+  dashboard.style.display = 'block';
+  try {
+    const d = await get('/api/twin');
+    const pm = d.profile || {};
+    const ph = d.profit_history || [];
+    const sh = d.soil_history || [];
+    const wh = d.weather_history || [];
+    const profits = ph.map(r => r.profit || 0);
+    const avgProfit = profits.length ? Math.round(profits.reduce((a, b) => a + b, 0) / profits.length) : 0;
+
+    document.getElementById('twinMetrics').innerHTML = `
+      <div class="metric-tile"><div class="label">Farm Size</div><div class="value">${pm.land_size || '—'} ac</div><div class="sub">${pm.location_label || 'Location not set'}</div></div>
+      <div class="metric-tile"><div class="label">Profit Sessions</div><div class="value">${ph.length}</div><div class="sub">Analyses logged</div></div>
+      <div class="metric-tile"><div class="label">Avg Profit</div><div class="value">₹${fmt(avgProfit)}</div><div class="sub">Per session</div></div>
+      <div class="metric-tile"><div class="label">Soil Scans</div><div class="value">${sh.length}</div><div class="sub">Readings logged</div></div>
+      <div class="metric-tile"><div class="label">Weather Logs</div><div class="value">${wh.length}</div><div class="sub">Snapshots saved</div></div>
+    `;
+
+    if (ph.length) {
+      document.getElementById('twinProfitHistory').innerHTML = `
+        <div style="overflow-x:auto"><table class="data-table">
+          <thead><tr><th>Date</th><th>Crop</th><th style="text-align:right">Land</th><th style="text-align:right">Profit</th><th>Risk</th></tr></thead>
+          <tbody>${ph.map(r => `
+            <tr>
+              <td style="color:var(--clay)">${r.date || '—'}</td>
+              <td style="font-weight:600;text-transform:capitalize">${r.crop || '—'}</td>
+              <td style="text-align:right">${r.land || '—'} ac</td>
+              <td style="text-align:right;font-weight:600;color:${(r.profit||0)>=0?'var(--leaf)':'var(--rust)'}">₹${fmt(r.profit || 0)}</td>
+              <td><span class="badge ${r.risk==='High'?'badge-red':r.risk==='Medium'?'badge-amber':'badge-green'}">${r.risk || '—'}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table></div>`;
+    }
+    if (sh.length) {
+      document.getElementById('twinSoilHistory').innerHTML = sh.slice(0, 5).map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--fog);font-size:.82rem">
+          <span style="color:var(--clay)">${r.date}</span>
+          <span style="font-family:var(--font-mono)">N:${r.N} P:${r.P} K:${r.K} pH:${r.ph}</span>
+          <span class="badge badge-green">${r.recommended_crop || '—'}</span>
+        </div>`).join('');
+    }
+    if (wh.length) {
+      document.getElementById('twinWeatherHistory').innerHTML = wh.slice(0, 5).map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--fog);font-size:.82rem">
+          <span style="color:var(--clay)">${escapeHtml(r.date)}</span>
+          <span>${escapeHtml(r.location_label || '—')}</span>
+          <span style="font-family:var(--font-mono)">${escapeHtml(r.temp)}°C · ${escapeHtml(r.rainfall_mm)}mm</span>
+        </div>`).join('');
+    }
+  } catch (e) { console.error('Twin load error', e); }
+}
+
+async function loadTwinRecommendation() {
+  const el = document.getElementById('twinRecommendResult');
+  el.innerHTML = `<span class="spinner spinner-dark"></span> Computing...`;
+  const d = await get('/api/twin/recommend').catch(() => null);
+  if (!d) { el.innerHTML = `<div class="alert alert-danger">Failed to load recommendation.</div>`; return; }
+  if (d.error) { el.innerHTML = `<div class="alert alert-warning">${escapeHtml(d.error)}</div>`; return; }
+  if (d.message) { el.innerHTML = `<div class="alert alert-info">${escapeHtml(d.message)}</div>`; return; }
+  const profitText = d.analysis
+    ? `Illustrative risk-adjusted scenario: <strong>₹${fmt(d.analysis.adjusted_profit)}</strong>`
+    : 'Profit scenario unavailable. Fetch local weather history before requesting a profitability estimate.';
+  el.innerHTML = `
+    <div class="alert alert-success">
+      Recommended crop: <strong style="text-transform:capitalize">${escapeHtml(d.recommended_crop)}</strong> —
+      ${profitText}
+      (based on ${escapeHtml(d.based_on.land)} ac, ₹${fmt(d.based_on.budget)} budget, ${escapeHtml(d.based_on.annual_rainfall_mm)}mm annual rain).
+    </div>`;
+}
+
+async function loadSettings() {
+  const notLoggedIn = document.getElementById('settingsNotLoggedIn');
+  const dashboard = document.getElementById('settingsDashboard');
+  const u = window.__currentUser;
+  if (!u) {
+    notLoggedIn.style.display = 'block';
+    dashboard.style.display = 'none';
+    return;
+  }
+  notLoggedIn.style.display = 'none';
+  dashboard.style.display = 'block';
+  const smsToggle = document.getElementById('smsToggle');
+  if (smsToggle) smsToggle.checked = !!(u.sms_mode);
+  const langSel = document.getElementById('settingsLangSelect');
+  if (langSel && u.lang) langSel.value = u.lang;
+
+  document.getElementById('settingsUserInfo').innerHTML = `
+    <div><strong>Name:</strong> ${escapeHtml(u.name)}</div>
+    <div><strong>Email:</strong> ${escapeHtml(u.email)}</div>
+    <div><strong>Mobile:</strong> ${escapeHtml(u.phone || 'Not provided')}</div>
+    <div><strong>Preferred language:</strong> ${escapeHtml(u.lang || 'English')}</div>
+  `;
+  const telegramToggle = document.getElementById('telegramAlertsToggle');
+  const telegramNotice = document.getElementById('telegramConfigNotice');
+  try {
+    const integrations = await get('/api/integrations');
+    if (!integrations.telegram_configured) {
+      if (telegramToggle) { telegramToggle.checked = false; telegramToggle.disabled = true; }
+      telegramNotice.textContent = 'Telegram alerts need a TELEGRAM_BOT_TOKEN and the separate Telegram bot process running. Email/password accounts and other features work without it.';
+      telegramNotice.style.display = 'block';
+      document.getElementById('telegramConnectSection').style.display = 'none';
+    } else {
+      if (telegramToggle) telegramToggle.disabled = false;
+      telegramNotice.textContent = 'Telegram bot credentials are configured. Keep `python -m backend.bot` running for phone OTP and account linking; scheduled alerts also need APScheduler installed from requirements-optional.txt.';
+      telegramNotice.style.display = 'block';
+      await loadTelegramSettings();
+    }
+  } catch (error) {
+    if (telegramToggle) { telegramToggle.checked = false; telegramToggle.disabled = true; }
+    telegramNotice.textContent = `Could not check Telegram setup: ${error.message}`;
+    telegramNotice.style.display = 'block';
+  }
+}
+
+async function loadTelegramSettings() {
+  try {
+    const data = await get('/api/telegram/status');
+    const toggle = document.getElementById('telegramAlertsToggle');
+    if (toggle) toggle.checked = data.enabled;
+    updateTelegramUI(data.enabled, data.connected);
+  } catch (e) { console.error(e); }
+}
+
+function updateTelegramUI(enabled, connected) {
+  const section = document.getElementById('telegramConnectSection');
+  const connectedEl = document.getElementById('telegramConnected');
+  const notConnEl = document.getElementById('telegramNotConnected');
+  if (!section) return;
+  section.style.display = enabled ? 'block' : 'none';
+  if (enabled) {
+    connectedEl.style.display = connected ? 'block' : 'none';
+    notConnEl.style.display = connected ? 'none' : 'block';
+  }
+}
+
+async function saveTelegramAlerts(enabled) {
+  const status = document.getElementById('telegramStatus');
+  try {
+    const data = await post('/api/telegram/toggle-alerts', { enabled: enabled ? 1 : 0 });
+    updateTelegramUI(enabled, data.connected);
+    if (status) status.textContent = enabled ? 'Alerts enabled.' : 'Alerts disabled.';
+  } catch { if (status) status.textContent = 'Could not save.'; }
+}
+
+async function connectTelegram() {
+  const btn = document.getElementById('connectTelegramBtn');
+  const btnTxt = document.getElementById('connectTelegramBtnText');
+  const status = document.getElementById('telegramStatus');
+  btnTxt.textContent = 'Generating link...';
+  btn.disabled = true;
+  try {
+    const data = await post('/api/telegram/link-token', {});
+    if (data.tme_link) {
+      window.open(data.tme_link, '_blank');
+      if (status) status.textContent = 'Waiting for you to press Start in Telegram...';
+      let attempts = 0;
+      const poll = setInterval(async () => {
+        attempts++;
+        const s = await get('/api/telegram/status');
+        if (s.connected) {
+          clearInterval(poll);
+          updateTelegramUI(true, true);
+          if (status) status.textContent = 'Telegram connected.';
+        } else if (attempts >= 40) {
+          clearInterval(poll);
+          if (status) status.textContent = 'Timed out. Press Start in Telegram and try again.';
+        }
+      }, 3000);
+    }
+  } catch { if (status) status.textContent = 'Could not generate link.'; }
+  finally { btnTxt.textContent = 'Connect Telegram'; btn.disabled = false; }
+}
+
+async function disconnectTelegram() {
+  const status = document.getElementById('telegramStatus');
+  try {
+    await post('/api/telegram/disconnect', {});
+    updateTelegramUI(false, false);
+    document.getElementById('telegramAlertsToggle').checked = false;
+    if (status) status.textContent = 'Telegram disconnected.';
+  } catch { if (status) status.textContent = 'Could not disconnect.'; }
+}
+
+async function saveSmsMode(checked) {
+  const status = document.getElementById('smsModeStatus');
+  try {
+    await post('/api/auth/update-sms-mode', { sms_mode: checked ? 1 : 0 });
+    if (window.__currentUser) window.__currentUser.sms_mode = checked ? 1 : 0;
+    if (status) status.textContent = checked ? 'Compact plain-text responses enabled.' : 'Standard rich chat responses enabled.';
+  } catch { if (status) status.textContent = 'Could not save.'; }
+}
+
+async function saveLang(lang) {
+  const status = document.getElementById('langSaveStatus');
+  try {
+    await post('/api/auth/update-lang', { lang });
+    if (window.__currentUser) window.__currentUser.lang = lang;
+    if (status) status.textContent = `Default response language set to ${lang}.`;
+  } catch { if (status) status.textContent = 'Could not save.'; }
+}
+</script>
+<script>if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>
