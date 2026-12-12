@@ -416,6 +416,53 @@
     .login-footer-grid { grid-template-columns:1fr; }
     .login-footer-brand { grid-column:auto; }
   }
+  /* Refined account layout for desktop and touch screens. */
+  .login-layout { align-items:stretch; }
+  .right-panel { background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#F6F8F3 72%); }
+  .auth-card { max-width:660px; border:1px solid #DCE5DC; border-radius:18px; box-shadow:0 18px 48px rgba(25,53,37,.09); }
+  .auth-intro { max-width:52ch; }
+  .auth-intro h2 { font-size:clamp(1.55rem,2.4vw,2rem); }
+  .auth-intro p { font-size:.92rem; line-height:1.7; }
+  .tab-row { gap:4px; padding:5px; border:1px solid #E1E8E1; border-radius:12px; background:#F1F5F0; }
+  .tab-btn { min-height:44px; border-radius:9px; }
+  .tab-btn.active { color:#245A39; box-shadow:0 2px 8px rgba(32,55,43,.1); }
+  .form-group input, .otp-input { min-height:48px; border-radius:10px; font-family:inherit; }
+  .submit-btn, .otp-btn, .guest-btn { min-height:48px; border-radius:10px; }
+  .guest-btn { border-color:#D7E1D7; background:#F8FAF7; color:#385747; }
+  .guest-btn:hover { border-color:#9DBAA1; background:#EFF6EF; }
+  .divider { color:#718176; }
+  @media (max-width:1024px) {
+    .login-layout { min-height:0; }
+    .left-panel { padding:1.75rem clamp(1.1rem,5vw,3rem); }
+    .right-panel { padding:1.5rem 1rem 2rem; }
+    .auth-card { max-width:680px; }
+  }
+  @media (max-width:700px) {
+    .left-panel { padding:1.35rem 1rem; }
+    .brand-intro { gap:.75rem; margin-bottom:1rem; }
+    .topbar-logo { width:clamp(74px,20vw,110px); height:auto; }
+    .brand-intro-text h1 { font-size:1.2rem; }
+    .brand-intro-text p { font-size:.78rem; line-height:1.45; }
+    .features { gap:.55rem; }
+    .feature-pill { padding:.75rem .85rem; }
+    .feature-pill strong { font-size:.84rem; }
+    .feature-pill span { font-size:.76rem; line-height:1.45; }
+    .right-panel { padding:1rem .75rem 1.75rem; }
+    .auth-card { padding:1.25rem; border-radius:15px; }
+    .auth-intro { margin-bottom:1.05rem; }
+    .tab-row { margin-bottom:1.1rem; }
+    .login-footer-inner { padding:1.6rem 1rem 1rem; }
+  }
+  @media (max-width:420px) {
+    .left-panel { padding:1.1rem .8rem; }
+    .topbar-logo { width:74px; }
+    .brand-intro-text h1 { font-size:1.08rem; }
+    .brand-intro-text p { font-size:.72rem; }
+    .right-panel { padding-inline:.6rem; }
+    .auth-card { padding:1.05rem; }
+    .auth-intro h2 { font-size:1.45rem; }
+    .form-group input, .otp-input { font-size:16px; }
+  }
 </style>
 </head>
 <body>
@@ -588,7 +635,7 @@
       </div>
       <div>
         <h2 class="login-footer-title">Explore</h2>
-        <div class="login-footer-links"><a href="/">Project home</a></div>
+        <div class="login-footer-links"><a href="/">Home</a></div>
       </div>
       <div>
         <h2 class="login-footer-title">Account</h2>

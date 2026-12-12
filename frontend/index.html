@@ -1005,6 +1005,30 @@ body { background: #F6F8F3; color: var(--soil); }
   .topbar-signin, .topbar-logout { padding:.4rem .48rem; }
   .lang-btn { padding:.4rem .42rem; }
 }
+.guest-access-card {
+  display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:1rem;
+  padding:1.25rem 1.4rem; margin-bottom:1.25rem; border:1px solid #D7E3D8;
+  border-radius:15px; background:linear-gradient(110deg,#FFFFFF 0%,#F5FAF4 100%);
+  box-shadow:0 8px 24px rgba(32,55,43,.055);
+}
+.guest-access-icon { display:grid; place-items:center; width:46px; height:46px; border-radius:13px; background:#E4F1E5; color:#34774B; }
+.guest-access-icon svg { width:23px; height:23px; }
+.guest-access-copy { min-width:0; }
+.guest-access-eyebrow { display:block; margin-bottom:.15rem; color:#34774B; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.guest-access-copy h3 { margin:0 0 .2rem; color:var(--soil); font-family:var(--font-head); font-size:1.02rem; line-height:1.35; }
+.guest-access-copy p { margin:0; color:var(--clay); font-size:.85rem; line-height:1.55; }
+.guest-access-link { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:46px; padding:.7rem 1rem; border-radius:10px; font-size:.84rem; font-weight:600; white-space:nowrap; text-decoration:none; }
+.guest-access-link svg { width:16px; height:16px; }
+@media (max-width:768px) {
+  .guest-access-card { grid-template-columns:42px minmax(0,1fr); gap:.85rem; padding:1.05rem; }
+  .guest-access-icon { width:40px; height:40px; }
+  .guest-access-link { grid-column:2; justify-self:start; min-height:44px; }
+}
+@media (max-width:420px) {
+  .guest-access-card { grid-template-columns:1fr; gap:.65rem; padding:1rem; }
+  .guest-access-icon { width:38px; height:38px; }
+  .guest-access-link { grid-column:1; width:100%; white-space:normal; text-align:center; }
+}
 </style>
 </head>
 <body>
@@ -1109,9 +1133,14 @@ body { background: #F6F8F3; color: var(--soil); }
       </div>
 
       <div class="section-title"><i data-lucide="compass"></i> Recommended Workflow</div>
-      <div id="guestFeaturePrompt" class="card card-accent">
-        <p style="margin:0 0 .8rem">Sign in to access crop recommendations, mandi forecasts, weather tools, Farm Twin, and Rukmini.</p>
-        <a class="btn btn-primary" href="/login">Sign in or create an account</a>
+      <div id="guestFeaturePrompt" class="card guest-access-card">
+        <span class="guest-access-icon" aria-hidden="true"><i data-lucide="sprout"></i></span>
+        <div class="guest-access-copy">
+          <span class="guest-access-eyebrow">Your farm workspace</span>
+          <h3>Bring your farm tools together</h3>
+          <p>Sign in or create an account to use crop suitability, local weather, mandi prices, Farm Twin, and Rukmini.</p>
+        </div>
+        <a class="btn btn-primary guest-access-link" href="/login">Sign in or create an account <i data-lucide="arrow-right" aria-hidden="true"></i></a>
       </div>
       <div class="steps">
         <div class="step" role="button" tabindex="0" onclick="navigate('location')">
